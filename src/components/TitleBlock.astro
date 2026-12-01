@@ -1,0 +1,23 @@
+---
+// The drawing-style title block at the top of every page.
+import { site } from '../site';
+const isHome = Astro.url.pathname === '/';
+---
+<header class="grid border border-ink sm:grid-cols-[2fr_1fr_1fr]">
+  <div class="border-b border-ink p-4 sm:border-r sm:border-b-0">
+    {isHome
+      ? <h1 class="text-2xl font-medium tracking-tight sm:text-3xl">{site.name}</h1>
+      : <a href="/" class="text-2xl font-medium tracking-tight hover:underline sm:text-3xl">{site.name}</a>}
+    <p class="mt-1 text-muted">{site.role}. {site.line}</p>
+  </div>
+  <div class="border-b border-ink p-4 font-mono text-xs leading-6 sm:border-r sm:border-b-0">
+    <p><span class="text-muted">LOCATION</span> {site.location}</p>
+    <p><span class="text-muted">STUDYING</span> {site.study}</p>
+  </div>
+  <nav class="flex flex-wrap gap-x-4 p-4 font-mono text-xs leading-6 sm:block">
+    <a class="block underline underline-offset-4" href={`mailto:${site.email}`}>EMAIL</a>
+    <a class="block hover:underline" href={site.linkedin}>LINKEDIN</a>
+    <a class="block hover:underline" href={site.github}>GITHUB</a>
+    <a class="block hover:underline" href={site.resume}>RÉSUMÉ.PDF</a>
+  </nav>
+</header>

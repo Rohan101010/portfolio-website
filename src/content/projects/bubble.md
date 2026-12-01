@@ -1,0 +1,74 @@
+---
+title: Bubble
+kind: case-study
+summary: A faceless desktop companion robot that answers your nods, waves and smiles with body language alone.
+context: Imperial IDE
+team: Team of 3
+year: 2026
+image: /images/bubble-cinematic.webp
+imageAlt: Studio render of Bubble, a small white four-legged desktop companion robot
+hero: /images/bubble/wave-happy.webp
+heroAlt: Bubble doing a happy kick and waving one leg
+order: 1
+role: Wiring, programming and choreography; head slot mechanism; real-time gesture pipeline
+tools: Arduino, ServoEasing, MediaPipe, Wekinator, OSC, Processing, Python
+docs: https://github.com/YuyingChen-Design/Bubble-project-documentation-G7
+---
+
+## Brief
+
+An open brief became Bubble: a desktop companion that sits next to your laptop and keeps you company while you work. It notices you, reacts to you, and offers a little encouragement.
+
+Our starting point was a character with no face, whose feelings you read entirely from how he moves. Bubble has no face either. Everything it feels, it expresses through posture, movement and timing. The question underneath the project was how much emotion a body alone can communicate.
+
+## The interaction
+
+A webcam watches for four everyday gestures that need no explanation or training. Bubble answers each one in the same language: body language.
+
+![The Bubble user journey: setup, nod, shake, wave while smiling, wave without smiling, and waiting](/images/bubble/user-journey.webp)
+
+<div class="gestures">
+  <figure>
+    <figcaption><strong>You nod</strong> → Bubble nods back. <em>“I’m with you.”</em></figcaption>
+    <img src="/images/bubble/nod.webp" alt="Bubble nodding back" loading="lazy" />
+  </figure>
+  <figure>
+    <figcaption><strong>You shake your head</strong> → Bubble turns its head from side to side. <em>“No, me neither.”</em></figcaption>
+    <img src="/images/bubble/shake.webp" alt="Bubble turning its head from side to side" loading="lazy" />
+  </figure>
+  <figure>
+    <figcaption><strong>You wave while smiling</strong> → a happy little kick, then a quick, fluid wave back.</figcaption>
+    <img src="/images/bubble/wave-happy.webp" alt="Bubble doing a happy kick and a quick wave" loading="lazy" />
+  </figure>
+  <figure>
+    <figcaption><strong>You wave without smiling</strong> → Bubble lowers its head in disappointment, then gives one slow, reluctant wave.</figcaption>
+    <img src="/images/bubble/wave-sad.webp" alt="Bubble lowering its head, then giving one slow wave" loading="lazy" />
+  </figure>
+</div>
+
+Smiling on its own does nothing; it changes what a wave means. After each response Bubble settles and ignores new gestures until it has finished moving, so every exchange feels short and clear rather than a constant stream of reactions.
+
+## Designing the body language
+
+Bubble moves with 10 servos: 8 in its legs and 2 in its head. I wired, programmed and choreographed its gestures. Every servo eases in and out along a curve instead of moving at one fixed speed, and each response gets its own curve: a quick linear wave for happy, a bouncing one for the reluctant goodbye.
+
+![Bubble’s key poses: stand, wave and cute](/images/bubble/key-poses.webp)
+
+![Shell sketch over the servo layout](/images/bubble/shell-sketch.webp)
+
+## The system
+
+1. **Tracking.** MediaPipe follows the person’s head pose, smile and hand tilt from the webcam.
+2. **Recognition.** Three machine-learning models run in parallel: dynamic time warping for nods, shakes and waves (movements over time), and a classifier for smiling (a state at one moment).
+3. **Decision.** A Processing sketch accepts a gesture only when tracking is stable and the robot is free. For a wave, it checks the person’s expression over the next 0.6 s and acts only if at least 80% of predictions agree. If the result is unclear, it does nothing rather than guess.
+4. **Action.** One letter goes over USB serial to an Arduino, which replies BUSY and DONE. If it doesn’t reply in time, the system drops into a safe fault state instead of sending more commands.
+
+![Bubble’s CAD render](/images/bubble/render.webp)
+
+## My role
+
+In a team of three, I:
+
+- wired, programmed and choreographed the robot’s articulated gestures;
+- iterated the mechanical design of a slot mechanism that lets the head move using the existing servo actuation;
+- architected the webcam → MediaPipe → OSC → ML → Processing → serial pipeline, including its fault recovery.

@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import SpecTable from './SpecTable.astro';
+
+interface Props { entry: CollectionEntry<'experience'>; index: number }
+const { entry, index } = Astro.props;
+const e = entry.data;
+---
+<div class:list={['border border-ink bg-white', e.image && 'grid sm:grid-cols-[2fr_3fr]']}>
+  {e.image && (
+    <div class="aspect-[4/3] overflow-hidden border-b border-ink bg-frame sm:aspect-auto sm:border-r sm:border-b-0">
+      <img src={e.image} alt={e.imageAlt ?? ''} loading="lazy" class="size-full object-cover" />
+    </div>
+  )}
+  <div class="p-4">
+    <div class="flex items-baseline justify-between gap-2">
+      <h3 class="font-medium">{e.org}</h3>
+      <span class="font-mono text-[10px] text-muted">E{String(index + 1).padStart(2, '0')}</span>
+    </div>
+    <p class="mt-2 text-sm text-body">{e.summary}</p>
+    <div class="mt-3">
+      <SpecTable rows={[['Role', e.role], ['Dates', e.dates], ['Result', e.figures]]} />
+    </div>
+  </div>
+</div>

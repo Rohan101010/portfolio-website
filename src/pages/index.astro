@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ExperienceCard from '../components/ExperienceCard.astro';
+import { site } from '../site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base>
+  <TitleBlock />
+
+  <section class="mt-8" aria-labelledby="projects">
+    <h2 id="projects" class="mb-3 font-mono text-xs">PROJECTS</h2>
+    <div class="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-4">
+      {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+  </section>
+
+  <section class="mt-16" aria-labelledby="experience">
+    <h2 id="experience" class="mb-3 font-mono text-xs">EXPERIENCE</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {experience.map((e, i) => <ExperienceCard entry={e} index={i} />)}
+    </div>
+  </section>
+
+  <section class="mt-16 grid border border-ink sm:grid-cols-[1fr_2fr]" aria-labelledby="about">
+    <h2 id="about" class="border-b border-ink p-4 font-mono text-xs sm:border-r sm:border-b-0">ABOUT</h2>
+    <div class="space-y-4 p-4 text-lg leading-relaxed">
+      <p>Hey, I’m Rohan. I like to learn, build, iterate and ship.</p>
+      <p>I grew up as a martial arts practitioner, so for me, movement can’t be separated from people. That thinking shapes the way I approach every project.</p>
+      <p>Now I’m focused on human-robot interaction. Engineering makes a robot work, design makes it useful, and understanding movement makes it feel natural to be around.</p>
+    </div>
+  </section>
+
+  <section class="mt-4 grid border border-ink sm:grid-cols-[1fr_2fr]" aria-labelledby="employers">
+    <h2 id="employers" class="border-b border-ink p-4 font-mono text-xs sm:border-r sm:border-b-0">FOR EMPLOYERS</h2>
+    <div class="space-y-4 p-4 text-lg leading-relaxed">
+      <p>I’d love to build my technical foundation in robotics further. If my work looks like a good match for your team, <a href={`mailto:${site.email}`} class="underline underline-offset-4">get in touch</a>.</p>
+      <p class="font-mono text-xs"><a href={site.resume} class="underline underline-offset-4">RÉSUMÉ.PDF</a> · <a href={site.linkedin} class="underline underline-offset-4">LINKEDIN</a></p>
+    </div>
+  </section>
+</Base>
