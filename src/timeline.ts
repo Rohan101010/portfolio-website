@@ -24,6 +24,7 @@ export type Entry = {
   lines: string[]; // under the title in the Detail view
   motivation?: string;
   link?: { href: string; label: string; kind: 'case-study' | 'video' };
+  docs?: string; // the team's full project documentation
   role?: string;
   skills?: string[];
   stack?: string;
@@ -40,6 +41,7 @@ export const timeline: Entry[] = [
     motivation:
       'Inspired by human–robot interaction. Robots are becoming woven into day-to-day life. Function matters, but how does a robot make a person feel? We set out to explore that with Bubbles.',
     link: { href: '/work/bubble/', label: 'Read the case study', kind: 'case-study' },
+    docs: 'https://github.com/YuyingChen-Design/Bubble-project-documentation-G7',
     role: 'Mechanical design and iteration · Embedded control · Motion choreography · System integration',
     skills: ['Industrial design', 'Character and motion design', 'ML integration with computer vision', 'Mechanism design'],
     stack: 'C++ · Python · Arduino · MediaPipe · Processing',

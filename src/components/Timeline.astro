@@ -55,6 +55,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
           <a href={e.link.href} class="go" aria-label={e.link.label} title={e.link.label}
             {...(e.link.kind === 'video' ? { target: '_blank', rel: 'noopener' } : {})}>{e.link.kind === 'video' ? '▶' : '→'}</a>
         )}
+        {e.docs && <a href={e.docs} class="docs" target="_blank" rel="noopener">Full project documentation ↗</a>}
         {e.role && (<><p class="label">Team role</p><p class="txt">{e.role}</p></>)}
         {e.skills && (<><p class="label">Key skills</p><p class="txt">{e.skills.join(' · ')}</p></>)}
         {e.stack && (<><p class="label">Tech stack</p><p class="txt muted">{e.stack}</p></>)}
@@ -157,6 +158,8 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .go { margin: 24px 0; width: 36px; height: 36px; border: 1.5px solid #000; border-radius: 999px; display: grid; place-items: center;
     font-size: 13px; font-weight: 400; transition: transform .45s var(--spring), background .2s, color .2s; }
   .go:hover { transform: scale(1.12); background: #000; color: #fff; }
+  .docs { display: block; margin: -8px 0 6px; font-size: 15px; font-weight: 400; color: var(--ash); transition: color .2s; }
+  .docs:hover { color: var(--ink); }
   .label { margin-top: 18px; margin-bottom: 6px; font-size: 13px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--ash); }
   .txt { font-size: 15px; line-height: 1.35; font-weight: 400; }
   .muted { color: var(--muted); }

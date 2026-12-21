@@ -28,7 +28,7 @@ const facts = [['Context', p.context], ['Team', p.team], ['Year', p.year], ['My 
         <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">
           {facts.map(([k, v]) => (<><dt class="text-ash">{k}</dt><dd>{v}</dd></>))}
         </dl>
-        {p.docs && <a href={p.docs} class="mt-6 inline-block text-[15px] text-ash transition-colors hover:text-ink">Full team documentation ↗</a>}
+        {p.docs && <a href={p.docs} target="_blank" rel="noopener" class="mt-6 inline-block text-[15px] text-ash transition-colors hover:text-ink">Full project documentation ↗</a>}
       </div>
       <img src={p.hero ?? p.image} alt={p.heroAlt ?? p.imageAlt} class="w-full bg-frame object-cover" />
     </header>
