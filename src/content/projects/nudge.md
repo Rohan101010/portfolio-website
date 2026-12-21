@@ -15,9 +15,9 @@ video: NcWVeWt2lbI
 
 ## Brief
 
-The open brief was a “mobility artifact”, and we took the biomimicry angle. Birds navigate with senses beyond hearing, and fish read pressure changes in the water. What if people could navigate by touch, with their eyes and ears free for the world around them?
+The open brief was a “mobility artifact”, and we took the biomimicry angle. Birds navigate with senses beyond hearing, and fish read pressure changes in the water. We wanted people to navigate by touch, keeping their eyes and ears free for the world around them.
 
-Haptic navigation already exists in pieces: one product guides users along a GPS route with vibration, and a cycling-glove concept pulses directions on the back of the hands. But nothing retrofits to what people already wear, or shares one language between touch and audio. That gap became the project.
+Haptic navigation already exists in pieces: one product guides users along a GPS route with vibration, and a cycling-glove concept pulses directions on the back of the hands. But nothing retrofits to what people already wear, or shares one language between touch and audio.
 
 ## From sketch to working prototype
 

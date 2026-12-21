@@ -39,13 +39,13 @@ export const timeline: Entry[] = [
     title: 'Bubbles',
     lines: ['Expressive companion robot', 'Imperial IDE, team of 3'],
     motivation:
-      'Inspired by human–robot interaction. Robots are becoming woven into day-to-day life. Function matters, but how does a robot make a person feel? We set out to explore that with Bubbles.',
+      'Inspired by human–robot interaction. A robot can do its job and still feel cold to be around. With Bubbles we wanted to find out how much a robot with no face can make you feel through movement alone.',
     link: { href: '/work/bubble/', label: 'Read the case study', kind: 'case-study' },
     docs: 'https://github.com/YuyingChen-Design/Bubble-project-documentation-G7',
     role: 'Mechanical design and iteration · Embedded control · Motion choreography · System integration',
     skills: ['Industrial design', 'Character and motion design', 'ML integration with computer vision', 'Mechanism design'],
     stack: 'C++ · Python · Arduino · MediaPipe · Processing',
-    note: 'How it decides: camera → computer vision → ML models → servos. Same wave, two emotions:',
+    note: 'How it decides: camera → computer vision → ML models → servos. The same wave gets two different replies.',
     media: [
       { src: '/images/home/bubble.webp', w: 2400, h: 1028, alt: 'Bubbles, the faceless four-legged companion robot' },
       {
@@ -66,7 +66,7 @@ export const timeline: Entry[] = [
     title: 'Blowfish',
     lines: ['AR X-ray vision with an AI tutor', 'Imperial AI Hack, team of 3'],
     motivation:
-      'Our motivation was to reduce the friction in learning and champion natural curiosity. My biggest use of AI is as a tutor that meets you exactly where you are, so why not make it visual? Understanding how things work and connect with each other, especially across disciplines, is as pivotal as ever.',
+      'My biggest use of AI is as a tutor that meets you exactly where you are, so why not make it visual? Point it at an object, see how its parts work and connect, and ask about any of them.',
     link: { href: 'https://www.youtube.com/watch?v=VLDN8DL5tLM', label: 'Watch the demo', kind: 'video' },
     media: [{ src: '/images/blowfish.webp', w: 1280, h: 720, alt: 'Blowfish, a laptop exploded into 3D parts over the live camera view' }],
   },
@@ -75,7 +75,7 @@ export const timeline: Entry[] = [
     date: 'Sep 2026',
     title: 'Nudge',
     lines: ['Haptic navigation for cyclists', 'Imperial IDE, team of 2'],
-    motivation: 'Built for cyclists, made for anyone who navigates without sight. Directions you feel: eyes on the road, ears on traffic.',
+    motivation: 'Turn-by-turn directions you feel, so your eyes stay on the road and your ears on traffic. Built for cyclists, and for anyone who navigates without looking at a screen.',
     link: { href: '/work/nudge/', label: 'Read the case study', kind: 'case-study' },
     role: 'Embedded firmware · Haptic electronics · Mechanical design · User testing',
     skills: ['Product design', 'Haptic interaction design', 'App UI design', 'Embedded systems', 'User testing'],
@@ -110,7 +110,7 @@ export const timeline: Entry[] = [
     title: 'Dynisma',
     sub: 'Safety System Design Intern',
     lines: ['Safety System Design Intern', 'Motion simulator safety monitor'],
-    motivation: 'Keeping people safe around a moving machine.',
+    motivation: 'Keeping people safe around a motion simulator.',
     role: 'Safety system design · Computer vision · User research',
     skills: ['Computer vision', 'Real-time tracking', 'User research'],
     stack: 'Python · YOLOv8 · ByteTrack',

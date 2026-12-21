@@ -85,7 +85,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     <button type="button" class="back" data-close aria-label="Back">‹</button>
     <div class="info"><h2><b>About</b></h2><p>{site.role}</p><p>{site.location}</p></div>
     <div class="about-text">
-      <p>{site.line} I grew up as a martial arts practitioner, so for me, movement can’t be separated from people. Engineering makes a robot work, design makes it useful, and understanding movement makes it feel natural to be around.</p>
+      <p>{site.line} I grew up as a martial arts practitioner, so for me, movement can’t be separated from people.</p>
       <p class="muted">{site.study}</p>
       <div>{experience.map((x) => <p>{x.data.org} <span class="muted">— {x.data.role}</span></p>)}</div>
       <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.resume} target="_blank" rel="noopener">Résumé</a></p>

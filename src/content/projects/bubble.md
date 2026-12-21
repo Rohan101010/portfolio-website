@@ -19,11 +19,11 @@ docs: https://github.com/YuyingChen-Design/Bubble-project-documentation-G7
 
 An open brief became Bubbles: a desktop companion that sits next to your laptop and keeps you company while you work. It notices you, reacts to you, and offers a little encouragement.
 
-Our starting point was a character with no face, whose feelings you read entirely from how he moves. Bubbles has no face either. Everything it feels, it expresses through posture, movement and timing. The question underneath the project was how much emotion a body alone can communicate.
+Bubbles has no face. Everything it feels, it expresses through posture, movement and timing. The question underneath the project was how much emotion a body alone can communicate.
 
 ## The interaction
 
-A webcam watches for four everyday gestures that need no explanation or training. Bubbles answers each one in the same language: body language.
+A webcam watches for four everyday gestures that need no explanation or training. Bubbles answers each one with body language.
 
 ![The Bubbles user journey: setup, nod, shake, wave while smiling, wave without smiling, and waiting](/images/bubble/user-journey.webp)
 
