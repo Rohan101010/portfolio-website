@@ -39,7 +39,7 @@ export const timeline: Entry[] = [
     title: 'Bubbles',
     lines: ['Expressive companion robot', 'Imperial IDE, team of 3'],
     motivation:
-      'Inspired by human–robot interaction. A robot can do its job and still feel cold to be around. With Bubbles we wanted to find out how much a robot with no face can make you feel through movement alone.',
+      'Inspired by human–robot interaction. Making a robot better at its job doesn’t make it better to live with, especially once it’s part of someone’s everyday life. People don’t care most about efficiency, so we set out to explore which emotions a robot can draw out of a person. Bubbles is what we built.',
     link: { href: '/work/bubble/', label: 'Read the case study', kind: 'case-study' },
     docs: 'https://github.com/YuyingChen-Design/Bubble-project-documentation-G7',
     role: 'Mechanical design and iteration · Embedded control · Motion choreography · System integration',

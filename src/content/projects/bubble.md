@@ -19,7 +19,7 @@ docs: https://github.com/YuyingChen-Design/Bubble-project-documentation-G7
 
 An open brief became Bubbles: a desktop companion that sits next to your laptop and keeps you company while you work. It notices you, reacts to you, and offers a little encouragement.
 
-Bubbles has no face. Everything it feels, it expresses through posture, movement and timing. The question underneath the project was how much emotion a body alone can communicate.
+Bubbles has no face and no eyes, and that was a design constraint throughout. People read a lot from eyes, intent most of all, so we wanted to know what it is like to live with a personal robot that has none. Does it feel less threatening? How does it make you feel? Everything Bubbles feels, it expresses through posture, movement and timing.
 
 ## The interaction
 
