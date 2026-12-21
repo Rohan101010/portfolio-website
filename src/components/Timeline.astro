@@ -38,8 +38,9 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   <div class="scroller">
     <ol class="track" aria-label="Work, newest first">
       {timeline.map((e) => (
-        <li class="entry" data-date={e.date} data-open={e.id} role="button" tabindex="0" aria-label={`Open ${e.title}`}>
-          <div class="m" style={ratio(e.media[0])}><img src={e.media[0].src} alt={e.media[0].alt} loading="lazy" /></div>
+        <li class="entry" data-date={e.date} data-open={e.id} role="button" tabindex="0" aria-label={`Open ${e.title}`}
+          style={`--s:${e.scale ?? 1};--g:${e.gap ?? 1};--r:${e.media[0].w / e.media[0].h}`}>
+          <div class="m" style={ratio(e.media[0])}><img src={e.media[0].src} alt={e.media[0].alt} loading="lazy" draggable="false" /></div>
           <p class="title">{e.title}{e.sub && <span>&ensp;{e.sub}</span>}</p>
         </li>
       ))}
@@ -100,7 +101,14 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={`mailto:${site.uniEmail}`}>{site.uniEmail}</a><br /><a href={site.resume} target="_blank" rel="noopener">Résumé</a></p>
     </div>
   </section>
+
+  <div class="cursor" aria-hidden="true"><div class="dot"></div></div>
 </div>
+
+<style is:global>
+  /* The home page owns every scroll gesture: no page bounce, and no Safari Back/Forward from a sideways swipe. */
+  html, body { overscroll-behavior: none; }
+</style>
 
 <style>
   .tl {
@@ -124,23 +132,33 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .mail .addr { font-size: 15px; }
 
   /* The Timeline fades out while a Detail view is open. */
-  .bar, .scroller { transition: opacity .8s cubic-bezier(.4, 0, .2, 1); }
+  .bar, .scroller { transition: opacity .45s cubic-bezier(.4, 0, .2, 1), transform .55s var(--ease-out); }
   .tl.zoomed .bar, .tl.zoomed .scroller { opacity: 0; pointer-events: none; }
+  /* A little depth as it goes, after Mike: the header barely shrinks, the Timeline sinks back. */
+  .tl.zoomed .bar { transform: scale(.9925); }
+  .tl.zoomed .scroller { transform: scale(.95); }
   .tl.zoomed .bar > * { pointer-events: none; }
 
-  .scroller { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .scroller { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior: none; }
+  .tl.dragging .scroller { cursor: grabbing; }
+  .track { user-select: none; -webkit-user-select: none; }
+  .track img { -webkit-user-drag: none; }
   .scroller::-webkit-scrollbar { display: none; }
   /* Mike's sizing: a hero is min(30vw, 46vh) tall on a baseline 23vh up. The script lowers --mh only when the name
      block would otherwise touch the images. */
-  .track { --mh: min(30vw, 46vh); height: 100%; display: flex; align-items: flex-end; gap: var(--gap);
-    padding: 0 var(--gap) 23vh clamp(24px, 11vw, 160px); width: max-content; list-style: none; margin: 0; }
-  .entry { display: flex; flex-direction: column; gap: 12px; cursor: zoom-in; outline-offset: 6px; }
+  .track { --mh: min(30vw, 46vh); height: 100%; display: flex; align-items: flex-end; gap: 0;
+    padding: 0 var(--gap) 15vh clamp(24px, 11vw, 160px); width: max-content; list-style: none; margin: 0; }
+  .entry { display: flex; flex-direction: column; gap: 12px; margin-right: calc(var(--gap) * var(--g, 1)); cursor: zoom-in; outline-offset: 6px; }
+  .entry:last-child { margin-right: 0; }
   .title { font-size: 18px; line-height: 1.2; font-weight: 400; white-space: nowrap; transition: color .2s; }
   .title span { color: var(--ash); }
   .entry:hover .title { color: var(--ash); }
   .m { position: relative; overflow: hidden; background: #f2f2f2; }
   .m img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-out); }
-  .track .m { height: var(--mh); }
+  /* A wide hero is capped at 40% of the screen wide, so every one zooms by at least ~1.4x into its Detail box
+     (Mike's timeline pictures are under half their gallery size). */
+  .entry { --h: min(calc(var(--mh) * var(--s, 1)), calc(40vw / var(--r))); }
+  .track .m { height: var(--h); }
   .entry:hover .m img { transform: scale(1.025); }
   .entry.lifted .m { visibility: hidden; }
 
@@ -148,14 +166,14 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .fly { position: fixed; z-index: 40; margin: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; }
 
   /* Detail view: transparent, so the Timeline can fade out behind the flying image. */
-  .detail { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-columns: minmax(260px, 25vw) 1fr;
+  .detail { position: absolute; inset: 0; z-index: 20; overscroll-behavior: none; display: grid; grid-template-columns: minmax(260px, 25vw) 1fr;
     align-items: start; gap: 4vw; padding: 12vh 6vw 12vh clamp(24px, 9vw, 130px); visibility: hidden; pointer-events: none; overflow-y: auto; }
   .detail.open { visibility: visible; pointer-events: auto; }
   .back, .info, .rest, .about-text {
-    opacity: 0; transform: translateY(8px); transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .9s var(--ease-out); }
+    opacity: 0; transform: translateY(8px); transition: opacity .4s cubic-bezier(.4, 0, .2, 1), transform .5s var(--ease-out); }
   .detail.shown :is(.back, .info, .rest, .about-text) { opacity: 1; transform: none; }
-  .detail.shown .rest { transition-delay: .12s; }
-  .detail:not(.shown) :is(.back, .info, .rest) { transition-duration: .35s; }
+  .detail.shown .rest { transition-delay: .06s; }
+  .detail:not(.shown) :is(.back, .info, .rest) { transition-duration: .2s; }
   .hero.waiting { visibility: hidden; }
 
   .back { position: absolute; top: 40px; left: 40px; font-size: 40px; font-weight: 100; color: var(--ash);
@@ -192,19 +210,30 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .about-text a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
   @media (max-width: 760px) {
-    .bar { top: 32px; left: 24px; right: 24px; }
-    .name { font-size: 30px; }
-    .intro { margin-top: 12px; font-size: 14px; }
-    .intro br { display: none; }
-    .nav { font-size: 16px; }
+    /* Phones, after Mike's: name, date, links and a row of small heroes form one block centred on the screen,
+       with the next Entry peeking in from the right. The script sets the bar's top and the track's top padding. */
+    .bar { top: 0; left: 13vw; right: 24px; flex-direction: column; gap: 22px; }
+    .name { font-size: 32px; }
+    .intro { display: none; }
+    .nav { font-size: 16px; line-height: 1.45; font-weight: 400; }
     .mail { flex-direction: column; }
-    .mail .addr { font-size: 12px; }
-    /* Phones: bigger heroes, centred in the space under the name block (the script sets the top padding). */
-    .track { --gap: 48px; align-items: center; padding-left: 24px; padding-bottom: 6vh; }
+    .mail .addr { font-size: 12px; line-height: 1.3; }
+    .track { --gap: 26px; align-items: flex-start; padding-left: 13vw; padding-bottom: 0; }
+    .entry { --h: min(calc(var(--mh) * var(--s, 1)), calc(64vw / var(--r))); } /* a wide hero shrinks to 64% of the screen */
+    .track .title { display: none; } /* Mike's phone Timeline is pictures only; the date says where you are */
+    .entry { margin-top: calc(var(--mh) - var(--h)); } /* smaller heroes share the bottom line */
     .detail { grid-template-columns: 1fr; align-items: start; align-content: start; gap: 28px; padding: 88px 24px 48px; }
     .back { top: 24px; left: 24px; }
     figure { width: calc(50% - 6px); }
   }
+  /* Mike's cursor: a soft grey dot instead of the arrow, on mouse and trackpad only (the script turns it on). */
+  .cursor { position: fixed; left: 0; top: 0; z-index: 60; width: 50px; height: 50px; margin: -25px 0 0 -25px;
+    pointer-events: none; display: none; will-change: transform; }
+  .tl.has-cursor .cursor { display: block; }
+  .tl.has-cursor, .tl.has-cursor * { cursor: none !important; }
+  .dot { width: 100%; height: 100%; border-radius: 50%; background: rgba(0, 0, 0, .16); opacity: 0; transition: opacity .25s; }
+  .cursor.on .dot { opacity: 1; }
+
   @media (prefers-reduced-motion: reduce) {
     .date, .m img { transition: none; }
   }
@@ -223,26 +252,235 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     // Heroes fill the space under the name block, whatever height it wraps to.
     const phone = matchMedia('(max-width: 760px)');
     const fit = () => {
+      if (phone.matches) {
+        // Mike's phone: one block centred on the screen, the bar, a 36px gap and a row of heroes with no titles.
+        // The largest hero is about 63% of the screen wide, so the next one is well in view.
+        const mh = Math.round(innerWidth * 0.36), barH = bar.offsetHeight;
+        const top = Math.max(24, Math.round((innerHeight - (barH + 36 + mh)) / 2));
+        bar.style.top = `${top}px`;
+        track.style.paddingTop = `${top + barH + 36}px`;
+        track.style.setProperty('--mh', `${mh}px`);
+        return;
+      }
+      bar.style.top = '';
       const top = bar.getBoundingClientRect().bottom;
       track.style.paddingTop = phone.matches ? `${top + 24}px` : '';
-      const mike = phone.matches ? innerWidth * 0.62 : Math.min(innerWidth * 0.3, innerHeight * 0.46);
+      const mike = phone.matches ? innerWidth * 0.62 : Math.min(innerWidth * 0.34, innerHeight * 0.52);
       const baseline = parseFloat(getComputedStyle(track).paddingBottom);
-      const free = innerHeight - top - 54 - 34 - baseline; // 34 = the title row
+      const free = innerHeight - top - 44 - 34 - baseline; // 34 = the title row
       track.style.setProperty('--mh', `${Math.max(160, Math.min(mike, free))}px`);
     };
     fit();
     addEventListener('resize', fit);
     new ResizeObserver(fit).observe(bar);
 
-    // Vertical wheel → sideways travel.
-    scroller.addEventListener('wheel', (e) => {
-      if (tl.classList.contains('zoomed')) return;
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); }
+    // ── Scrolling, after Mike (docs/research/mike-matas-interaction.md) ──
+    // The page owns every wheel event, so a sideways swipe never reaches the browser (no Safari Back/Forward) and the
+    // ends stretch and spring back instead of stopping dead. A mouse can grab the Timeline and throw it.
+    // Touch keeps the phone's own scrolling. One virtual position V covers both: V = scrollLeft + stretch.
+    const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+    const maxX = () => Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    // Rubber band (the iOS curve): the further past an end you pull, the less it moves.
+    const D = () => innerWidth * 0.18;
+    const rub = (x: number) => Math.sign(x) * D() * (1 - 1 / (Math.abs(x) * 0.55 / D() + 1));
+    const unrub = (y: number) => { const a = Math.min(Math.abs(y), D() * 0.999); return Math.sign(y) * (D() / 0.55) * (1 / (1 - a / D()) - 1); };
+    // A spring step (mass 1, tension/friction like react-spring), integrated in 1 ms slices.
+    const springStep = (x: number, v: number, to: number, tension: number, friction: number, dt: number) => {
+      const n = Math.max(1, Math.ceil(dt * 1000)), h = dt / n;
+      for (let i = 0; i < n; i++) { v += (-tension * (x - to) - friction * v) * h; x += v * h; }
+      return [x, v];
+    };
+
+    let target = scroller.scrollLeft, pos = target, over = 0, overV = 0, vel = 0, springing = false;
+    let mode: 'idle' | 'wheel' | 'drag' | 'glide' = 'idle';
+    let raf = 0, last = 0, wheelAt = 0, wheelLocked = false, springTimer = 0;
+
+    const apply = () => {
+      scroller.scrollLeft = pos;
+      scroller.style.translate = Math.abs(over) > 0.05 ? `${-over}px 0` : '';
+      updateDate();
+    };
+    const frame = (t: number) => {
+      const dt = Math.min(48, t - (last || t - 16.667)); last = t;
+      const k = dt / 16.667;
+      if (mode === 'wheel') {
+        // Notched mouse wheels jump 100px a click; easing toward the target makes them glide. Trackpads barely notice.
+        pos += (target - pos) * (reduce ? 1 : 1 - Math.pow(0.7, k));
+        if (Math.abs(target - pos) < 0.3) { pos = target; mode = 'idle'; }
+      } else if (mode === 'glide') {
+        target += vel * k; vel *= Math.pow(0.96, k); // Mike's friction, per 60 fps frame
+        const m = maxX();
+        if (target < 0 || target > m) {
+          // Hit an end while gliding: carry the speed into the rubber band and let it spring back.
+          target = clamp(target, 0, m); overV = vel * 60; over = 0; springing = true; vel = 0; mode = 'idle';
+        } else if (Math.abs(vel) < 0.05) mode = 'idle';
+        pos = target;
+      } else pos = target;
+      if (springing) {
+        [over, overV] = springStep(over, overV, 0, 550, 50, dt / 1000); // Mike's overscroll spring
+        if (Math.abs(over) < 0.1 && Math.abs(overV) < 5) { over = 0; springing = false; }
+      }
+      apply();
+      const moving = mode === 'wheel' || mode === 'glide' || springing;
+      raf = moving ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    // Move the virtual position; whatever falls past an end becomes stretch.
+    const moveTo = (V: number) => { target = clamp(V, 0, maxX()); over = rub(V - target); };
+    const virtual = () => target + unrub(over);
+    const springBackSoon = () => {
+      clearTimeout(springTimer);
+      springTimer = window.setTimeout(() => { if (over && mode !== 'drag') { springing = true; overV = 0; kick(); } }, 110);
+    };
+    // After a zoom opens or closes, ignore the wheel until the trackpad's coasting has died away (a 140ms gap),
+    // so the tail of one gesture never scrolls or stretches anything by accident.
+    const lockWheel = () => { wheelLocked = true; wheelAt = performance.now(); };
+    const stopMotion = () => { mode = 'idle'; vel = 0; springing = false; over = 0; target = pos = scroller.scrollLeft; apply(); };
+
+    // A gesture is a run of wheel events with no gap over 140ms (a trackpad's coasting included). Its axis is
+    // decided by its first events and kept, so a sideways swipe stays sideways and a down swipe stays down.
+    // Mike: on a Mac a down swipe pulls the nearest work open; elsewhere a mouse wheel only scrolls.
+    const isMac = navigator.userAgent.includes('Mac');
+    let gAxis: 'x' | 'y' | null = null, gSum = 0, gAt = 0, gDone = false, gScrolled = false;
+    const PULL = 110; // px of down swipe that opens a project
+    let pullEl: HTMLElement | null = null, pullTimer = 0;
+    const nearestEntry = (x: number) => {
+      let best = entries[0], d = Infinity;
+      for (const g of entries) {
+        const r = g.querySelector('.m')!.getBoundingClientRect();
+        const c = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+        if (c < d) { d = c; best = g; }
+      }
+      return best;
+    };
+    const releasePull = () => {
+      if (!pullEl) return;
+      const m = pullEl; pullEl = null;
+      m.style.transition = 'transform .35s cubic-bezier(.2, .9, .25, 1)'; m.style.transform = '';
+      setTimeout(() => { m.style.transition = ''; }, 360);
+    };
+
+    tl.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) return; // pinch-to-zoom stays the browser's
+      const now = performance.now();
+      if (now - gAt > 140) { gAxis = null; gSum = 0; gDone = false; gScrolled = false; }
+      gAt = now;
+      if (!gAxis) gAxis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 'x' : 'y';
+      let d = gAxis === 'x' ? e.deltaX : e.deltaY;
+      if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= innerHeight;
+
+      if (tl.classList.contains('zoomed')) { wheelInDetail(e, d); return; }
+      e.preventDefault();
+      if (wheelLocked) { const quiet = now - wheelAt > 140; wheelAt = now; if (!quiet) return; wheelLocked = false; }
+      wheelAt = now;
+      if (mode === 'drag') return;
+
+      if (isMac && gAxis === 'y') {
+        // Pull the work under the pointer open: it swells as you pull, and opens past PULL.
+        if (gDone) return;
+        gSum += d;
+        const g = nearestEntry(e.clientX), m = g.querySelector<HTMLElement>('.m')!;
+        if (pullEl && pullEl !== m) releasePull();
+        pullEl = m;
+        const p = clamp(Math.abs(gSum) / PULL, 0, 1);
+        m.style.transition = 'none'; m.style.transform = `scale(${1 + 0.04 * p})`;
+        clearTimeout(pullTimer); pullTimer = window.setTimeout(releasePull, 160);
+        if (p >= 1) { gDone = true; clearTimeout(pullTimer); open(g.dataset.open!, g); }
+        return;
+      }
+
+      springing = false; vel = 0;
+      const wasGlide = mode === 'glide';
+      mode = 'wheel';
+      if (wasGlide) pos = target;
+      moveTo(virtual() + d);
+      springBackSoon();
+      kick();
     }, { passive: false });
+
+    // Inside a project: a sideways swipe pages to the next or previous one, and so does scrolling on past the end
+    // (or back past the top) of a project, in a fresh gesture. Reading to the bottom and coasting never pages.
+    function wheelInDetail(e: WheelEvent, d: number) {
+      const c = current;
+      if (gAxis === 'x') e.preventDefault(); // never let a sideways swipe reach the browser
+      if (!c || flight || paging || c.id === 'about') return;
+      if (gAxis === 'x') {
+        if (gDone) return;
+        gSum += d;
+        if (Math.abs(gSum) > 90) { gDone = true; page(gSum > 0 ? 1 : -1); }
+        return;
+      }
+      const el = c.d, atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2, atTop = el.scrollTop <= 0;
+      if ((d > 0 && atBottom) || (d < 0 && atTop)) {
+        e.preventDefault();
+        if (gDone || gScrolled) return;
+        gSum += d;
+        if (Math.abs(gSum) > 160) { gDone = true; page(gSum > 0 ? 1 : -1); }
+      } else gScrolled = true;
+    }
+
+    // Pointer drags on the Timeline (Mike's): a drag decides its axis in its first few pixels.
+    //  · Sideways with a mouse: the Timeline follows 1:1, then glides on with the release speed.
+    //    (Sideways with a finger is native scrolling, so the browser takes it.)
+    //  · Up or down: the work under the pointer zooms with you, tied to how far you've pulled.
+    //    Let go past halfway, or with an upward flick, and it opens; otherwise it settles home.
+    let drag: { x: number; y: number; v0: number; moved: boolean; axis: 'x' | 'zoom' | null; mouse: boolean;
+      s: [number, number, number][]; g: HTMLElement } | null = null;
+    let justDragged = false;
+    scroller.addEventListener('pointerdown', (e) => {
+      justDragged = false;
+      // Mouse only: on a phone the picture opens below the text, so a pull up would send it the wrong way;
+      // there a tap opens and a sideways swipe is native scrolling.
+      if (e.pointerType !== 'mouse' || e.button !== 0 || tl.classList.contains('zoomed') || flight) return;
+      const mouse = true;
+      if (mouse) { if (mode === 'wheel') pos = target; mode = 'drag'; vel = 0; springing = false; } // grabbing catches a glide
+      const g = (e.target as Element).closest<HTMLElement>('.entry') ?? nearestEntry(e.clientX);
+      drag = { x: e.clientX, y: e.clientY, v0: virtual(), moved: false, axis: null, mouse, s: [[e.timeStamp, e.clientX, e.clientY]], g };
+    });
+    addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.axis) {
+        if (Math.hypot(dx, dy) < 6) return;
+        drag.moved = true;
+        drag.axis = Math.abs(dy) > Math.abs(dx) && !reduce ? 'zoom' : 'x';
+        if (drag.axis === 'x' && !drag.mouse) { drag = null; return; }
+        tl.classList.add('dragging');
+        try { scroller.setPointerCapture(e.pointerId); } catch {}
+        if (drag.axis === 'zoom') { mode = 'idle'; startScrub(drag.g, e.clientX, e.clientY); }
+      }
+      drag.s.push([e.timeStamp, e.clientX, e.clientY]); if (drag.s.length > 8) drag.s.shift();
+      if (drag.axis === 'x') { moveTo(drag.v0 - dx); pos = target; apply(); }
+      else moveScrub(e.clientX - drag.x, e.clientY - drag.y);
+    });
+    // Release speed from the last ~80ms of movement, in px per ms.
+    const releaseSpeed = (s: [number, number, number][], e: PointerEvent) => {
+      let i = 0; while (i < s.length - 1 && e.timeStamp - s[i][0] > 80) i++;
+      const span = e.timeStamp - s[i][0];
+      return span > 0 ? { x: (e.clientX - s[i][1]) / span, y: (e.clientY - s[i][2]) / span } : { x: 0, y: 0 };
+    };
+    const endDrag = (e: PointerEvent) => {
+      if (!drag) return;
+      const g = drag; drag = null; tl.classList.remove('dragging');
+      if (g.mouse) mode = 'idle';
+      if (!g.moved) return;
+      justDragged = true;
+      const v = releaseSpeed(g.s, e);
+      if (g.axis === 'zoom') { endScrub(e.type === 'pointercancel' ? 0 : v.y); return; }
+      const vx = -v.x * 16.667; // scroll pixels per frame
+      if (over) { springing = true; overV = 0; }
+      else if (!reduce && Math.abs(vx) > 0.5) { vel = clamp(vx, -70, 70); mode = 'glide'; } // a hard fling still lands
+      kick();
+    };
+    addEventListener('pointerup', endDrag);
+    addEventListener('pointercancel', endDrag);
+    // A drag that ends on an Entry is not a click on it.
+    tl.addEventListener('click', (e) => { if (justDragged) { justDragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
     // The date under the name follows whichever Entry is nearest the middle of the screen.
     let shownDate = dateEl.textContent;
-    const updateDate = () => {
+    function updateDate() {
       const mid = innerWidth / 2;
       let best = entries[0], d = Infinity;
       for (const g of entries) { const r = g.getBoundingClientRect(); const c = Math.abs(r.left + r.width / 2 - mid); if (c < d) { d = c; best = g; } }
@@ -251,73 +489,262 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       shownDate = next;
       dateEl.classList.add('swap');
       setTimeout(() => { dateEl.textContent = next; dateEl.classList.remove('swap'); }, 180);
+    }
+    // Scrolls we didn't drive (touch, keyboard focus) become the new resting position.
+    scroller.addEventListener('scroll', () => {
+      if (!raf && !drag) { target = pos = scroller.scrollLeft; }
+      requestAnimationFrame(updateDate);
+    }, { passive: true });
+    addEventListener('resize', () => { target = pos = clamp(pos, 0, maxX()); });
+
+    // ── Cinematic zoom on a spring ──
+    // A copy of the image flies between its Timeline box and its Detail box. Being a spring, Back or Esc mid-flight
+    // turns it around with its momentum instead of waiting for it to land.
+    const FLY = { tension: 300, friction: 35 }; // Mike's general spring: quick, no bounce
+    type Flight = { copy: HTMLElement; src: HTMLElement; a: DOMRect; b: DOMRect; p: number; v: number; to: 0 | 1; done: () => void; held?: boolean; nx?: number };
+    let flight: Flight | null = null, fraf = 0, flast = 0;
+    let current: { id: string; d: HTMLElement; entry?: HTMLElement; src?: HTMLElement | null; hero?: HTMLElement | null; from: HTMLElement | null } | null = null;
+
+    // Mike's variable zoom: the whole Timeline rides on the flying picture. As it grows towards its Detail box the
+    // neighbours grow with it and spread outwards (and fade); pulled down past rest, they all shrink in together.
+    // The header barely shrinks and fades in step.
+    function zoomChrome(f: Flight, left: number, top: number, k: number) {
+      const p = clamp(f.p, 0, 1);
+      Object.assign(scroller.style, { transition: 'none', transformOrigin: '0 0', opacity: `${1 - clamp(p * 1.25, 0, 1)}`,
+        transform: `translate(${left - f.a.left * k}px, ${top - f.a.top * k}px) scale(${k})` });
+      Object.assign(bar.style, { transition: 'none', opacity: `${1 - p}`, transform: `scale(${1 - 0.0075 * p})` });
+    }
+    function releaseChrome() {
+      for (const el of [bar, scroller]) { el.style.opacity = el.style.transform = el.style.transformOrigin = ''; }
+      requestAnimationFrame(() => { bar.style.transition = scroller.style.transition = ''; });
+    }
+
+    const flyFrame = (t: number) => {
+      const f = flight;
+      if (!f) { fraf = 0; flast = 0; return; }
+      const dt = Math.min(0.048, (t - (flast || t - 16.667)) / 1000); flast = t;
+      if (!f.held) { [f.p, f.v] = springStep(f.p, f.v, f.to, FLY.tension, FLY.friction, dt); f.nx = (f.nx ?? 0) * 0.8; }
+      // p = 1 is the Detail box (the copy's own box); p = 0 is the Timeline box, measured untransformed at take-off.
+      const a = f.a, b = f.b, q = 1 - f.p;
+      const tx = (a.left - b.left) * q + (f.nx ?? 0), ty = (a.top - b.top) * q;
+      const sx = 1 + (a.width / b.width - 1) * q, sy = 1 + (a.height / b.height - 1) * q;
+      f.copy.style.transform = `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`;
+      zoomChrome(f, b.left + tx, b.top + ty, (b.width * sx) / a.width);
+      if (f.to === 1 && f.p > 0.9) current?.d.classList.add('shown');
+      if (f.held) { fraf = 0; flast = 0; return; } // a drag is holding it: the next move draws the next frame
+      if (Math.abs(f.p - f.to) < 0.002 && Math.abs(f.v) < 0.02) {
+        flight = null; fraf = 0; flast = 0; f.copy.remove(); releaseChrome(); f.done(); return;
+      }
+      fraf = requestAnimationFrame(flyFrame);
     };
-    scroller.addEventListener('scroll', () => requestAnimationFrame(updateDate), { passive: true });
-
-    // Cinematic zoom (FLIP): a copy of the image flies between its Timeline box and its Detail box.
-    const DUR = 1250, EASE = 'cubic-bezier(.62, 0, .18, 1)'; // slow, soft start and a long settle
-    let current: { id: string; d: HTMLElement; from: HTMLElement | null } | null = null;
-    let busy = false;
-
-    const fly = (fromEl: HTMLElement, toEl: HTMLElement, done: () => void) => {
-      const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-      const copy = fromEl.cloneNode(true) as HTMLElement;
+    const startFlight = (src: HTMLElement, hero: HTMLElement, p: 0 | 1, to: 0 | 1, done: () => void) => {
+      const b = hero.getBoundingClientRect();
+      const copy = hero.cloneNode(true) as HTMLElement;
       copy.classList.add('fly'); copy.classList.remove('hero', 'waiting');
       Object.assign(copy.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, aspectRatio: 'auto' });
       tl.appendChild(copy);
-      const anim = copy.animate([
-        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` },
-        { transform: 'none' },
-      ], { duration: DUR, easing: EASE });
-      // Finish when the animation ends, or on a timer if the browser throttles it (background tabs).
-      let ended = false;
-      const end = () => { if (ended) return; ended = true; anim.cancel(); copy.remove(); done(); };
-      anim.onfinish = end;
-      setTimeout(end, DUR + 150);
+      scroller.style.transition = 'none'; scroller.style.transform = 'none'; // measure the Timeline box as laid out
+      const a = src.getBoundingClientRect();
+      flight = { copy, src, a, b, p, v: 0, to, done };
+      if (!fraf) fraf = requestAnimationFrame(flyFrame);
     };
 
     const setTimelineInert = (on: boolean) => { bar.inert = on; scroller.inert = on; };
+    const landOpen = () => { current?.hero?.classList.remove('waiting'); current?.d.classList.add('shown'); };
+    const landClosed = () => {
+      if (!current) return;
+      const { d, entry, hero, from } = current;
+      d.classList.remove('open'); d.inert = true;
+      entry?.classList.remove('lifted'); hero?.classList.remove('waiting');
+      current = null;
+      from?.focus({ preventScroll: true });
+    };
+    const enterZoom = (d: HTMLElement) => {
+      tl.classList.add('zoomed'); setTimelineInert(true); lockWheel();
+      d.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
+    };
 
     const open = (id: string, from: HTMLElement | null) => {
-      if (busy || current) return;
+      if (current) {
+        // Clicked again while it was flying home: turn around.
+        if (current.id === id && flight && flight.to === 0) { flight.to = 1; flight.done = landOpen; enterZoom(current.d); }
+        return;
+      }
       const d = tl.querySelector<HTMLElement>(`[data-detail="${id}"]`);
       if (!d) return;
+      stopMotion(); clearTimeout(pullTimer); releasePull();
       const entry = entries.find((g) => g.dataset.open === id);
       const src = entry?.querySelector<HTMLElement>('.m');
       const hero = d.querySelector<HTMLElement>('.hero');
-      current = { id, d, from };
+      current = { id, d, entry, src, hero, from };
       d.inert = false; d.scrollTop = 0;
       d.classList.add('open');
-      tl.classList.add('zoomed'); setTimelineInert(true);
-      d.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
+      enterZoom(d);
       if (reduce || !src || !hero) { d.classList.add('shown'); return; }
-      busy = true;
       hero.classList.add('waiting'); entry!.classList.add('lifted');
-      fly(src, hero, () => { hero.classList.remove('waiting'); busy = false; });
-      setTimeout(() => d.classList.add('shown'), DUR * 0.7);
+      startFlight(src, hero, 0, 1, landOpen);
     };
 
     const close = () => {
-      if (busy || !current) return;
-      const { id, d, from } = current;
-      const entry = entries.find((g) => g.dataset.open === id);
-      const src = entry?.querySelector<HTMLElement>('.m');
-      const hero = d.querySelector<HTMLElement>('.hero');
+      if (!current) return;
+      const { d, src, hero } = current;
       d.classList.remove('shown');
-      const finish = () => {
-        d.classList.remove('open'); d.inert = true;
-        entry?.classList.remove('lifted'); hero?.classList.remove('waiting');
-        current = null; busy = false;
-        from?.focus({ preventScroll: true });
-      };
-      tl.classList.remove('zoomed'); setTimelineInert(false);
+      tl.classList.remove('zoomed'); setTimelineInert(false); lockWheel();
+      if (flight) { flight.to = 0; flight.done = landClosed; return; } // turned around mid-flight
       // Fly home only if the hero is still on screen; after scrolling a long Detail view, just fade.
       const onScreen = hero && hero.getBoundingClientRect().bottom > 0;
-      if (reduce || !src || !hero || !onScreen) { finish(); return; }
-      busy = true;
+      if (reduce || !src || !hero || !onScreen) { landClosed(); return; }
       hero.classList.add('waiting');
-      fly(hero, src, finish);
+      startFlight(src, hero, 1, 0, landClosed);
     };
+
+
+    // ── Scrubbing the zoom with a drag (Mike's "rails") ──
+    // The flight is held at the pull's progress instead of springing; the grabbed point of the picture stays under
+    // the pointer, and the name and Timeline fade and sink in step. Letting go hands it back to the spring with the
+    // pull's speed, so it carries on (or falls back) without a seam.
+    let scrub: { dist: number; dir: 1 | -1 } | null = null;
+    const grabDist = (y: number) => {
+      // How far the grabbed point travels between the Timeline box and the Detail box.
+      const f = flight!; const a = f.a, b = f.b;
+      const py = clamp((y - a.top) / a.height, 0, 1);
+      return Math.max(140, Math.abs(a.top + py * a.height - (b.top + py * b.height)));
+    };
+    function startScrub(g: HTMLElement, x: number, y: number) {
+      open(g.dataset.open!, g);
+      if (!flight) return; // reduced motion, or nothing to fly
+      setTimelineInert(false); // keep the pointer's events flowing to the Timeline while held
+      flight.held = true; flight.p = 0; flight.v = 0;
+      scrub = { dist: grabDist(y), dir: 1 };
+    }
+    function startDismiss(y: number) {
+      close();
+      if (!flight) return;
+      flight.held = true; flight.p = 1; flight.v = 0;
+      scrub = { dist: grabDist(y), dir: -1 };
+    }
+    function moveScrub(dx: number, dy: number) {
+      const f = flight; if (!f || !scrub) return;
+      // Opening pulls up (dy < 0); dismissing pulls down. Past either end it gives a little, then stops.
+      let p = scrub.dir === 1 ? -dy / scrub.dist : 1 - dy / scrub.dist;
+      p = p > 1 ? 1 + (p - 1) / (1 + (p - 1) * 4) * 0.25 : p < 0 ? p * 0.6 / (1 - p * 1.5) : p; // pushed down, it all shrinks (to about 3/4 at most)
+      f.p = p; f.nx = dx * (scrub.dir === 1 ? 1 - clamp(p, 0, 1) : clamp(p, 0, 1)) * 0.5;
+      if (!fraf) fraf = requestAnimationFrame(flyFrame);
+    }
+    function endScrub(vy: number) {
+      const f = flight, s = scrub; scrub = null;
+      if (!f || !s) return;
+      f.held = false;
+      f.v = (-vy * 1000) / s.dist; // px/ms → progress per second (both ways, pulling up is towards open)
+      const go = vy < -0.3 || (vy < 0.3 && f.p > 0.5);
+      if (go) {
+        if (f.to === 0) { f.to = 1; f.done = landOpen; current && enterZoom(current.d); } // a dismiss called off
+        else setTimelineInert(true);
+      } else if (f.to === 1) close();
+      // else: a dismiss carries on home
+      if (!fraf) fraf = requestAnimationFrame(flyFrame);
+    }
+
+    // Mouse: grab a project's picture at the top of its Detail view and pull down to send it home.
+    tl.addEventListener('pointerdown', (e) => {
+      const c = current;
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !c || flight || paging || c.id === 'about') return;
+      if (!(e.target as Element).closest('.hero') || c.d.scrollTop > 0) return;
+      const y0 = e.clientY, x0 = e.clientX; let started = false;
+      const s: [number, number, number][] = [[e.timeStamp, e.clientX, e.clientY]];
+      const move = (m: PointerEvent) => {
+        const dx = m.clientX - x0, dy = m.clientY - y0;
+        if (!started) { if (dy < 8 || Math.abs(dx) > dy) return; started = true; tl.classList.add('dragging'); startDismiss(m.clientY); }
+        s.push([m.timeStamp, m.clientX, m.clientY]); if (s.length > 8) s.shift();
+        moveScrub(dx, dy);
+      };
+      const up = (u: PointerEvent) => {
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        if (!started) return;
+        tl.classList.remove('dragging'); justDragged = true;
+        endScrub(u.type === 'pointercancel' ? 0 : releaseSpeed(s, u).y);
+      };
+      addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+
+    // ── Paging between projects without leaving the zoom (Mike's gallery) ──
+    let paging = false;
+    const PAGE_MS = 480, PAGE_EASE = 'cubic-bezier(.2, .9, .25, 1)'; // close to Mike's 450/50 paging spring
+    const page = (dir: 1 | -1) => {
+      const c = current;
+      if (!c || flight || paging || c.id === 'about') return;
+      const i = entries.findIndex((g) => g.dataset.open === c.id), j = i + dir;
+      if (j < 0 || j >= entries.length) {
+        // Nothing further: a small nudge says so.
+        c.d.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 24}px)` }, { transform: 'none' }],
+          { duration: 420, easing: PAGE_EASE });
+        return;
+      }
+      const ne = entries[j], id = ne.dataset.open!;
+      const nd = tl.querySelector<HTMLElement>(`[data-detail="${id}"]`);
+      if (!nd) return;
+      paging = true;
+      // Behind the zoom, bring the new Entry to the middle, so Back flies home to the right place.
+      const r = ne.getBoundingClientRect();
+      target = pos = clamp(scroller.scrollLeft + r.left + r.width / 2 - innerWidth / 2, 0, maxX()); apply();
+      c.entry?.classList.remove('lifted'); ne.classList.add('lifted');
+      nd.inert = false; nd.scrollTop = 0; nd.classList.add('open', 'shown');
+      const shift = Math.round(innerWidth * 0.35);
+      const opts = { duration: reduce ? 1 : PAGE_MS, easing: PAGE_EASE };
+      c.d.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * shift}px)`, opacity: 0 }], opts);
+      const inA = nd.animate([{ transform: `translateX(${dir * shift}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], opts);
+      current = { id, d: nd, entry: ne, src: ne.querySelector<HTMLElement>('.m'), hero: nd.querySelector<HTMLElement>('.hero'), from: ne };
+      nd.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
+      let ended = false;
+      const end = () => { if (ended) return; ended = true; c.d.classList.remove('open', 'shown'); c.d.inert = true; paging = false; };
+      inA.onfinish = end; setTimeout(end, PAGE_MS + 120);
+    };
+
+    // Touch: a sideways flick inside a project pages too.
+    let tx = 0, ty = 0;
+    tl.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    tl.addEventListener('touchend', (e) => {
+      if (!tl.classList.contains('zoomed')) return;
+      const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) page(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // Mike: clicking anywhere on the Timeline opens the work nearest to where you clicked.
+    scroller.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.entry')) return;
+      const g = nearestEntry(e.clientX);
+      open(g.dataset.open!, g);
+    });
+
+    // ── Mike's cursor: a grey dot that swells over anything clickable and dips when pressed ──
+    const cursor = tl.querySelector<HTMLElement>('.cursor')!;
+    if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let cx = -100, cy = -100, s = 0.5, sv = 0, sTo = 0.5, down = false, craf = 0, clast = 0;
+      const draw = () => { cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${s})`; };
+      const cframe = (t: number) => {
+        const dt = Math.min(0.048, (t - (clast || t - 16.667)) / 1000); clast = t;
+        [s, sv] = springStep(s, sv, sTo * (down ? 0.9 : 1), 151, 19.6, dt); // Mike's cursor springs
+        draw();
+        if (Math.abs(s - sTo * (down ? 0.9 : 1)) > 0.001 || Math.abs(sv) > 0.01) craf = requestAnimationFrame(cframe);
+        else { craf = 0; clast = 0; }
+      };
+      const ckick = () => { if (!craf) craf = requestAnimationFrame(cframe); };
+      addEventListener('mousemove', (e) => {
+        tl.classList.add('has-cursor');
+        cx = e.clientX; cy = e.clientY; draw();
+        const edge = cx < 10 || cy < 10 || cx > innerWidth - 10 || cy > innerHeight - 10;
+        cursor.classList.toggle('on', !edge);
+        const el = e.target as Element | null;
+        const hot = el?.closest?.('a, button, [role="button"], .go');
+        // Anywhere on the Timeline opens the nearest work, so the whole field reads as clickable.
+        const to = hot ? 1 : !tl.classList.contains('zoomed') && el?.closest?.('.scroller') ? 0.8 : 0.5;
+        if (to !== sTo) { sTo = to; ckick(); }
+      });
+      addEventListener('mousedown', () => { down = true; ckick(); });
+      addEventListener('mouseup', () => { down = false; ckick(); });
+      document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('on'));
+      addEventListener('blur', () => cursor.classList.remove('on'));
+    }
 
     tl.querySelectorAll<HTMLElement>('[data-open]').forEach((el) => {
       el.addEventListener('click', () => open(el.dataset.open!, el));
@@ -326,7 +753,10 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       });
     });
     tl.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      else if (tl.classList.contains('zoomed') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) page(e.key === 'ArrowRight' ? 1 : -1);
+    });
 
     // The Blog isn't live yet: the link says so for a moment, then goes back.
     tl.querySelectorAll<HTMLElement>('[data-soon]').forEach((b) => {

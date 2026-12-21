@@ -30,11 +30,17 @@ export type Entry = {
   stack?: string;
   note?: string; // a line above the extra media
   media: [Media, ...Media[]]; // the first is the hero
+  // After Mike: heroes share one scale, so smaller things are drawn smaller, and the gap after an Entry is a
+  // multiple of the base gap (tight within a group, wide between groups). Both default to 1.
+  scale?: number;
+  gap?: number;
 };
 
 export const timeline: Entry[] = [
   {
     id: 'bubbles',
+    scale: 1,
+    gap: 0.6,
     date: 'Nov 2026',
     title: 'Bubbles',
     lines: ['Expressive companion robot', 'Imperial IDE, team of 3'],
@@ -62,6 +68,8 @@ export const timeline: Entry[] = [
   },
   {
     id: 'blowfish',
+    scale: 0.7,
+    gap: 1,
     date: 'Nov 2026',
     title: 'Blowfish',
     lines: ['AR X-ray vision with an AI tutor', 'Imperial AI Hack, team of 3'],
@@ -72,6 +80,8 @@ export const timeline: Entry[] = [
   },
   {
     id: 'nudge',
+    scale: 0.9,
+    gap: 1.5,
     date: 'Sep 2026',
     title: 'Nudge',
     lines: ['Haptic navigation for cyclists', 'Imperial IDE, team of 2'],
@@ -94,6 +104,8 @@ export const timeline: Entry[] = [
   },
   {
     id: 'brl',
+    scale: 0.8,
+    gap: 0.8,
     date: 'Jun 2025',
     title: 'Bristol Robotics Laboratory',
     sub: 'Control Research Intern',
@@ -106,6 +118,8 @@ export const timeline: Entry[] = [
   },
   {
     id: 'dynisma',
+    scale: 0.75,
+    gap: 0.8,
     date: 'May 2025',
     title: 'Dynisma',
     sub: 'Safety System Design Intern',
@@ -118,6 +132,7 @@ export const timeline: Entry[] = [
   },
   {
     id: 'solar',
+    scale: 0.85,
     date: 'May 2025',
     title: 'Deployable Rooftop Solar',
     lines: ['Technical Analysis Lead', 'University of Bristol'],
