@@ -18,7 +18,10 @@ interface Props {
       </a>
       <nav class="flex flex-col text-base font-thin text-ash sm:text-xl" aria-label="Site">
         <a class="transition-colors hover:text-ink" href={site.resume} target="_blank" rel="noopener">CV</a>
-        <a class="transition-colors hover:text-ink" href={`mailto:${site.email}`}>Email</a>
+        <span class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
+          <a class="transition-colors hover:text-ink" href={`mailto:${site.email}`}>Email</a>
+          <a class="text-xs transition-colors hover:text-ink sm:text-[15px]" href={`mailto:${site.uniEmail}`}>{site.uniEmail}</a>
+        </span>
       </nav>
     </header>
     <main class="mx-auto max-w-6xl px-6 pb-24 sm:px-10">

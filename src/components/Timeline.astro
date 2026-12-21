@@ -31,7 +31,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       <a href={site.linkedin}>LinkedIn</a>
       <a href={site.github}>GitHub</a>
       <a href={site.resume} target="_blank" rel="noopener">CV</a>
-      <a href={`mailto:${site.email}`}>Email</a>
+      <span class="mail"><a href={`mailto:${site.email}`}>Email</a><a class="addr" href={`mailto:${site.uniEmail}`}>{site.uniEmail}</a></span>
     </nav>
   </div>
 
@@ -97,7 +97,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       <p>{site.line} I grew up as a martial arts practitioner, so for me, movement can’t be separated from people.</p>
       <p class="muted">{site.study}</p>
       <div>{experience.map((x) => <p>{x.data.org} <span class="muted">— {x.data.role}</span></p>)}</div>
-      <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.resume} target="_blank" rel="noopener">Résumé</a></p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={`mailto:${site.uniEmail}`}>{site.uniEmail}</a><br /><a href={site.resume} target="_blank" rel="noopener">Résumé</a></p>
     </div>
   </section>
 </div>
@@ -120,6 +120,8 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .nav a, .nav button { text-align: left; transition: color .2s, opacity .25s; }
   .nav a:hover, .nav button:hover { color: var(--ink); }
   .nav .out { opacity: 0; }
+  .mail { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+  .mail .addr { font-size: 15px; }
 
   /* The Timeline fades out while a Detail view is open. */
   .bar, .scroller { transition: opacity .8s cubic-bezier(.4, 0, .2, 1); }
@@ -195,6 +197,8 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     .intro { margin-top: 12px; font-size: 14px; }
     .intro br { display: none; }
     .nav { font-size: 16px; }
+    .mail { flex-direction: column; }
+    .mail .addr { font-size: 12px; }
     /* Phones: bigger heroes, centred in the space under the name block (the script sets the top padding). */
     .track { --gap: 48px; align-items: center; padding-left: 24px; padding-bottom: 6vh; }
     .detail { grid-template-columns: 1fr; align-items: start; align-content: start; gap: 28px; padding: 88px 24px 48px; }
