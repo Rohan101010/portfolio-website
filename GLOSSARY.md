@@ -22,6 +22,26 @@ _Avoid_: Case Study, item, entry
 Professional work (internships, consulting, society leadership) presented as text only, with role, dates, a short description and key figures.
 _Avoid_: Job, internship card, Case Study
 
+**Timeline**:
+The home page: every piece of work (Case Studies, Projects and Experience) in one sideways row, newest first, one hero image each. See ADR-0002.
+_Avoid_: Grid, gallery, feed
+
+**Entry**:
+One piece of work on the Timeline: a hero image, a title and a date, opening a Detail view.
+_Avoid_: Card, tile, item
+
+**Detail view**:
+What an Entry zooms into: its Motivation, team role, key skills, tech stack, more media, and a link to its Case Study if it has one.
+_Avoid_: Modal, popup, lightbox
+
+**Motivation**:
+One line (a short paragraph for the flagship) on why the work exists, in Rohan's own voice.
+_Avoid_: Description, blurb, tagline
+
+**Personal takeaway**:
+What Rohan learned from a Case Study, in his own words. It closes the Case Study page, and one line from it shows on the Entry as a pull-quote linking there.
+_Avoid_: Reflection, lessons learned, conclusion
+
 **Impact**:
 The concrete, attributable contribution Rohan made to a piece of work, stated as his role plus measurable outcomes.
 _Avoid_: Achievements, results, contribution

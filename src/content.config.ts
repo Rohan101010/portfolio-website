@@ -25,6 +25,8 @@ const projects = defineCollection({
     tools: z.string().optional(),
     video: z.string().optional(), // YouTube video id
     docs: z.url().optional(),
+    // Rohan's Personal takeaway: one line pulled out for the Timeline, and the full text that closes the page.
+    takeaway: z.object({ quote: z.string(), text: z.array(z.string()).min(1) }).optional(),
   }),
 });
 
