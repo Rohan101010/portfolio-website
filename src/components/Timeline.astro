@@ -11,6 +11,9 @@ import { timeline, type Media } from '../timeline';
 import Clip from './Clip.astro';
 
 const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+// A Case Study's Personal takeaway shows on its Entry as a pull-quote that links to the full text.
+const caseStudies = await getCollection('projects', (p) => p.data.kind === 'case-study');
+const takeaway = (href?: string) => caseStudies.find((p) => href === `/work/${p.id}/`)?.data.takeaway;
 const ratio = (m: Media) => `aspect-ratio:${m.w}/${m.h}`;
 // The Detail hero is as wide as the stage allows, but never taller than 58% of the screen.
 const heroStyle = (m: Media) => `${ratio(m)}; width:min(100%, calc(58vh * ${(m.w / m.h).toFixed(4)}))`;
@@ -64,6 +67,12 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
         <div class="m hero" style={heroStyle(e.media[0])}><img src={e.media[0].src} alt="" /></div>
         {e.media.length > 1 && (
           <div class="rest">
+            {e.link?.kind === 'case-study' && takeaway(e.link.href) && (
+              <div class="pull">
+                <blockquote>“{takeaway(e.link.href)!.quote}”</blockquote>
+                <a href={`${e.link.href}#takeaway`}>Read my personal takeaway →</a>
+              </div>
+            )}
             {e.note && <p class="note">{e.note}</p>}
             {e.media.slice(1).map((m) => (
               <figure class:list={[m.board && 'board']}>
@@ -166,6 +175,10 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
 
   .stage { display: flex; flex-direction: column; gap: 12px; }
   .rest { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pull { flex-basis: 100%; margin: 8px 0 28px; }
+  .pull blockquote { max-width: 24ch; font-size: 30px; line-height: 1.2; font-weight: 300; letter-spacing: -.01em; }
+  .pull a { display: inline-block; margin-top: 12px; font-size: 15px; font-weight: 400; color: var(--ash); transition: color .2s; }
+  .pull a:hover { color: var(--ink); }
   .note { flex-basis: 100%; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--muted); }
   figure { margin: 0; width: min(22vh, 200px); }
   figure.board { width: 100%; }

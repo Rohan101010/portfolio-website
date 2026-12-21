@@ -13,6 +13,15 @@ order: 1
 role: Wiring, programming and choreography; head slot mechanism; real-time gesture pipeline
 tools: Arduino, ServoEasing, MediaPipe, Wekinator, OSC, Processing, Python
 docs: https://github.com/YuyingChen-Design/Bubble-project-documentation-G7
+takeaway:
+  quote: "Give a robot eyes and people will read them, whether you meant them to or not."
+  text:
+    - "Better things don’t necessarily make life better, especially when we start putting robots into people’s lives. That’s why I focused on human-robot interaction. People don’t care most about what a robot can do, or how efficiently it does it. So we set out to explore how a robot could draw certain emotions out of the people around it."
+    - "From the start, we wanted to know what it would be like to have a personal robot with no eyes. Eyes are incredibly important to humans. We’ve evolved to look at them constantly, and we read a lot from them, especially intent. So what happens when a robot doesn’t have any? Does it seem less threatening? How does it make the person feel? Having no eyes became a design constraint we kept to throughout the project."
+    - "After the exhibition, people could read Bubbles. They’d say it looked sad or happy just from the way it moved. That suggests a robot doesn’t automatically need eyes to express itself. In personal robotics, especially where people shouldn’t feel threatened at all, a robot might be better off faceless. Its movement and the way it carries itself can tell you a lot."
+    - "For engineers, that means eyes on a robot aren’t a given. They should be a deliberate decision. A robot may still need cameras, but putting them in eyes changes the human experience enormously. Imagine a robot that sees through a camera on an antenna, then imagine one that sees through a pair of eyes. Both might do the same job, yet they feel completely different, because we’ve evolved to read threat, attention and intent from eyes."
+    - "In nature, eyes do more than take in information. They also tell whoever is looking at them something. Give a robot eyes and people will read them, whether you meant them to or not. That puts a lot of pressure on the people designing them to get it right. We don’t judge robots on efficiency alone. We care about whether they fit into our nature."
+    - "The lesson we took from Bubbles goes beyond eyes. When a robot copies something we’ve evolved to read in nature, especially in other humans, that choice has to be deliberate. Engineers also have to think through the second-order effects on the people who live with it. Features like eyes can’t be reduced to inputs for engineering."
 ---
 
 ## Brief
@@ -46,7 +55,11 @@ A webcam watches for four everyday gestures that need no explanation or training
   </figure>
 </div>
 
-Smiling on its own does nothing; it changes what a wave means. After each response Bubbles settles and ignores new gestures until it has finished moving, so every exchange feels short and clear rather than a constant stream of reactions.
+We built in fault recovery:
+
+- If tracking is unstable or Bubbles is still moving, a new gesture is ignored.
+- If the person’s expression during a wave is unclear, Bubbles does nothing rather than guess.
+- If the Arduino doesn’t reply in time, the system drops into a safe fault state instead of sending more commands.
 
 ## Designing the body language
 

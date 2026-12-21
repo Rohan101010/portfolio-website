@@ -38,6 +38,10 @@ _Avoid_: Modal, popup, lightbox
 One line (a short paragraph for the flagship) on why the work exists, in Rohan's own voice.
 _Avoid_: Description, blurb, tagline
 
+**Personal takeaway**:
+What Rohan learned from a Case Study, in his own words. It closes the Case Study page, and one line from it shows on the Entry as a pull-quote linking there.
+_Avoid_: Reflection, lessons learned, conclusion
+
 **Impact**:
 The concrete, attributable contribution Rohan made to a piece of work, stated as his role plus measurable outcomes.
 _Avoid_: Achievements, results, contribution
