@@ -1,0 +1,9 @@
+---
+// An animated WebP clip, swapped for a still image when the visitor prefers reduced motion.
+interface Props { src: string; still: string; alt: string; class?: string }
+const { src, still, alt, class: cls = '' } = Astro.props;
+---
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset={still} />
+  <img src={src} alt={alt} class={cls} loading="lazy" />
+</picture>

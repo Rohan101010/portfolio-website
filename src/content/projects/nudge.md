@@ -1,12 +1,12 @@
 ---
-title: Beep It!
+title: Nudge
 kind: case-study
-summary: A haptic navigation wearable that turns map directions into vibration patterns you feel, not hear.
+summary: Haptic navigation for cyclists. Turn-by-turn directions you feel, with your eyes on the road and your ears on traffic.
 context: Imperial IDE
-team: Team of 4
+team: Team of 2
 year: 2026
-image: /images/beep-it.webp
-imageAlt: The Beep It! wearable beside a phone showing the companion app
+image: /images/home/nudge.webp
+imageAlt: A cyclist riding with Nudge clipped to the back of their waistband, beside the Nudge clip itself
 order: 2
 role: Firmware, motor electronics, CAD housing and user testing
 tools: ESP32, Bluetooth, embedded C, Fusion 360, Wizard-of-Oz testing
@@ -21,11 +21,11 @@ Haptic navigation already exists in pieces: one product guides users along a GPS
 
 ## From sketch to working prototype
 
-![Concept sketches of wrist, hand and clip-on devices](/images/beep-it/sketches.webp)
+![Concept sketches of wrist, hand and clip-on devices](/images/nudge/sketches.webp)
 
-![Cardboard embodiment models of the wrist and belt bands](/images/beep-it/cardboard.webp)
+![Cardboard embodiment models of the wrist and belt bands](/images/nudge/cardboard.webp)
 
-![The working prototype: motors, wiring and a breadboard on a wrist strap](/images/beep-it/prototype.webp)
+![The working prototype: motors, wiring and a breadboard on a wrist strap](/images/nudge/prototype.webp)
 
 ## Testing with people
 
@@ -42,9 +42,9 @@ I ran user testing throughout, from Wizard-of-Oz sessions to the working device,
 
 Because people wanted it in different places, the final concept is a universal clip-on puck that attaches at the wrist, ankle or belt. A companion app teaches the haptic grammar through an onboarding game, and the same grammar works in audio for people who prefer to listen.
 
-![The universal attachment concept on the hand, foot and belt](/images/beep-it/placements.webp)
+![The universal attachment concept on the hand, foot and belt](/images/nudge/placements.webp)
 
-![Colour, material and finish board](/images/beep-it/cmf.webp)
+![Colour, material and finish board](/images/nudge/cmf.webp)
 
 ## Next
 

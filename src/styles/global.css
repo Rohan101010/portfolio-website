@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
+/* Type and colour after mikematas.com: Inter (for Lab Grotesque), black on white, 40% black for quiet text. */
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --color-ink: #0f0f0f;
-  --color-muted: #5f5c56;
-  --color-body: #3a3834;
-  --color-frame: #f2f2f0;
+  --font-sans: Inter, -apple-system, ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #000;
+  --color-ash: rgba(0, 0, 0, 0.4);
+  --color-body: #444;
+  --color-frame: #f2f2f2;
 }
 
-/* Case Study body: Markdown rendered in the spec-sheet style. */
+/* Case Study body: Markdown in the same quiet style as the Timeline. */
 .case-body {
-  @apply text-[17px] leading-relaxed text-body;
+  @apply mt-20 max-w-3xl text-[17px] leading-relaxed text-body;
 }
 .case-body h2 {
-  @apply mt-16 mb-5 border-t border-ink pt-3 font-mono text-xs tracking-wide text-ink uppercase;
+  @apply mt-20 mb-5 text-[13px] tracking-[.04em] text-ash uppercase;
 }
 .case-body p {
-  @apply my-4 max-w-2xl;
+  @apply my-4;
 }
 .case-body ul,
 .case-body ol {
-  @apply my-4 max-w-2xl space-y-2 pl-5;
+  @apply my-4 space-y-2 pl-5;
 }
 .case-body ul {
   @apply list-disc;
@@ -33,14 +33,14 @@
   @apply font-medium text-ink;
 }
 .case-body blockquote {
-  @apply my-8 max-w-2xl border-l-2 border-ink pl-5 text-2xl leading-snug text-ink;
+  @apply my-10 text-2xl leading-snug text-ink italic;
 }
 .case-body img {
-  @apply my-8 w-full border border-ink bg-frame object-contain;
+  @apply my-10 w-full bg-frame object-contain;
 }
 /* Bubble's gesture grid: each explanation with its clip underneath. */
 .case-body .gestures {
-  @apply my-8 grid gap-6 sm:grid-cols-2;
+  @apply my-10 grid gap-6 sm:grid-cols-2;
 }
 .case-body .gestures figure {
   @apply flex flex-col;

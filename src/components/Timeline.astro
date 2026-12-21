@@ -1,0 +1,323 @@
+---
+// The home page, after mikematas.com (see docs/adr/0002-timeline-home.md).
+// One 100vh white field that scrolls sideways (the mouse wheel is mapped to horizontal) through the Timeline,
+// newest first, every hero on one baseline. The name and the date sit top left; the date follows whichever Entry
+// is nearest the middle of the screen. Clicking an Entry does a cinematic zoom: its image lifts out of the Timeline
+// and flies to its place in the Detail view while everything else fades, then the text fades in. Back (or Esc)
+// flies it home. About opens the same view with text only.
+import { getCollection } from 'astro:content';
+import { site } from '../site';
+import { timeline, type Media } from '../timeline';
+import Clip from './Clip.astro';
+
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const ratio = (m: Media) => `aspect-ratio:${m.w}/${m.h}`;
+// The Detail hero is as wide as the stage allows, but never taller than 58% of the screen.
+const heroStyle = (m: Media) => `${ratio(m)}; width:min(100%, calc(58vh * ${(m.w / m.h).toFixed(4)}))`;
+const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return { first: `${first}.`, rest: rest.join('. ') }; };
+---
+<div class="tl">
+  <div class="bar">
+    <div>
+      <h1 class="name">{site.name}<br /><span class="date">{timeline[0].date}</span></h1>
+      <p class="intro"><em>{site.role} (MSc/MA Joint Honours) – <br />Imperial College London &amp; Royal College of Art</em></p>
+    </div>
+    <nav class="nav" aria-label="Site">
+      <button type="button" data-open="about">About</button>
+      <button type="button" class="soon" data-soon="Blog, soon">Blog</button>
+      <a href={site.linkedin}>LinkedIn</a>
+      <a href={site.github}>GitHub</a>
+      <a href={site.resume} target="_blank" rel="noopener">CV</a>
+      <a href={`mailto:${site.email}`}>Email</a>
+    </nav>
+  </div>
+
+  <div class="scroller">
+    <ol class="track" aria-label="Work, newest first">
+      {timeline.map((e) => (
+        <li class="entry" data-date={e.date} data-open={e.id} role="button" tabindex="0" aria-label={`Open ${e.title}`}>
+          <div class="m" style={ratio(e.media[0])}><img src={e.media[0].src} alt={e.media[0].alt} loading="lazy" /></div>
+          <p class="title">{e.title}{e.sub && <span>&ensp;{e.sub}</span>}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {timeline.map((e) => (
+    <section class="detail" data-detail={e.id} aria-label={e.title} inert>
+      <button type="button" class="back" data-close aria-label="Back">‹</button>
+      <div class="info">
+        <h2><b>{e.title}</b></h2>
+        {e.lines.map((l) => <p>{l}</p>)}
+        <p class="when">{e.date}</p>
+        {e.motivation && <p class="why">{e.motivation}</p>}
+        {e.link && (
+          <a href={e.link.href} class="go" aria-label={e.link.label} title={e.link.label}
+            {...(e.link.kind === 'video' ? { target: '_blank', rel: 'noopener' } : {})}>{e.link.kind === 'video' ? '▶' : '→'}</a>
+        )}
+        {e.role && (<><p class="label">Team role</p><p class="txt">{e.role}</p></>)}
+        {e.skills && (<><p class="label">Key skills</p><p class="txt">{e.skills.join(' · ')}</p></>)}
+        {e.stack && (<><p class="label">Tech stack</p><p class="txt muted">{e.stack}</p></>)}
+      </div>
+      <div class="stage">
+        <div class="m hero" style={heroStyle(e.media[0])}><img src={e.media[0].src} alt="" /></div>
+        {e.media.length > 1 && (
+          <div class="rest">
+            {e.note && <p class="note">{e.note}</p>}
+            {e.media.slice(1).map((m) => (
+              <figure class:list={[m.board && 'board']}>
+                <div class="m" style={ratio(m)}>
+                  {m.clip && m.still
+                    ? <Clip src={m.src} still={m.still} alt={m.alt} class="block h-full w-full object-cover" />
+                    : <img src={m.src} alt={m.alt} loading="lazy" />}
+                </div>
+                {m.cap && <figcaption><b>{bold(m.cap).first}</b> {bold(m.cap).rest}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="detail" data-detail="about" aria-label="About" inert>
+    <button type="button" class="back" data-close aria-label="Back">‹</button>
+    <div class="info"><h2><b>About</b></h2><p>{site.role}</p><p>{site.location}</p></div>
+    <div class="about-text">
+      <p>{site.line} I grew up as a martial arts practitioner, so for me, movement can’t be separated from people. Engineering makes a robot work, design makes it useful, and understanding movement makes it feel natural to be around.</p>
+      <p class="muted">{site.study}</p>
+      <div>{experience.map((x) => <p>{x.data.org} <span class="muted">— {x.data.role}</span></p>)}</div>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.resume} target="_blank" rel="noopener">Résumé</a></p>
+    </div>
+  </section>
+</div>
+
+<style>
+  .tl {
+    --ink: #000; --ash: rgba(0, 0, 0, .4); --muted: #444; --gap: 135px;
+    --ease-out: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+    position: fixed; inset: 0; background: #fff; color: var(--ink);
+    font-family: Inter, -apple-system, sans-serif; font-size: 18px; line-height: 1.2; font-weight: 100;
+  }
+  .bar { position: absolute; z-index: 5; top: 116px; left: clamp(24px, 18vw, 263px); right: clamp(24px, 18vw, 263px);
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .name { font-size: 40px; line-height: 1.1; font-weight: 400; }
+  .date { display: inline-block; transition: opacity .2s, transform .35s var(--ease-out); }
+  .date.swap { opacity: 0; transform: translateY(8px); }
+  .intro { margin-top: 18px; max-width: 520px; font-size: 18px; line-height: 1.3; font-weight: 400; }
+  .nav { display: flex; flex-direction: column; font-size: 20px; line-height: 1.15; color: var(--ash); }
+  .nav a, .nav button { text-align: left; transition: color .2s, opacity .25s; }
+  .nav a:hover, .nav button:hover { color: var(--ink); }
+  .nav .out { opacity: 0; }
+
+  /* The Timeline fades out while a Detail view is open. */
+  .bar, .scroller { transition: opacity .8s cubic-bezier(.4, 0, .2, 1); }
+  .tl.zoomed .bar, .tl.zoomed .scroller { opacity: 0; pointer-events: none; }
+  .tl.zoomed .bar > * { pointer-events: none; }
+
+  .scroller { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  /* Mike's sizing: a hero is min(30vw, 46vh) tall on a baseline 23vh up. The script lowers --mh only when the name
+     block would otherwise touch the images. */
+  .track { --mh: min(30vw, 46vh); height: 100%; display: flex; align-items: flex-end; gap: var(--gap);
+    padding: 0 var(--gap) 23vh clamp(24px, 11vw, 160px); width: max-content; list-style: none; margin: 0; }
+  .entry { display: flex; flex-direction: column; gap: 12px; cursor: zoom-in; outline-offset: 6px; }
+  .title { font-size: 18px; line-height: 1.2; font-weight: 400; white-space: nowrap; transition: color .2s; }
+  .title span { color: var(--ash); }
+  .entry:hover .title { color: var(--ash); }
+  .m { position: relative; overflow: hidden; background: #f2f2f2; }
+  .m img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-out); }
+  .track .m { height: var(--mh); }
+  .entry:hover .m img { transform: scale(1.025); }
+  .entry.lifted .m { visibility: hidden; }
+
+  /* The flying copy for the zoom (appended by the script, so it carries this component's scope). */
+  .fly { position: fixed; z-index: 40; margin: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+
+  /* Detail view: transparent, so the Timeline can fade out behind the flying image. */
+  .detail { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-columns: minmax(260px, 25vw) 1fr;
+    align-items: center; gap: 4vw; padding: 12vh 6vw 12vh clamp(24px, 9vw, 130px); visibility: hidden; pointer-events: none; overflow-y: auto; }
+  .detail.open { visibility: visible; pointer-events: auto; }
+  .back, .info, .rest, .about-text {
+    opacity: 0; transform: translateY(8px); transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .9s var(--ease-out); }
+  .detail.shown :is(.back, .info, .rest, .about-text) { opacity: 1; transform: none; }
+  .detail.shown .rest { transition-delay: .12s; }
+  .detail:not(.shown) :is(.back, .info, .rest) { transition-duration: .35s; }
+  .hero.waiting { visibility: hidden; }
+
+  .back { position: absolute; top: 40px; left: 40px; font-size: 40px; font-weight: 100; color: var(--ash);
+    transition: color .2s, opacity .4s, transform .4s var(--spring); }
+  .back:hover { color: var(--ink); transform: translateX(-4px); }
+  .info { font-size: 18px; line-height: 1.25; }
+  .info h2 { font-size: inherit; font-weight: inherit; }
+  .info b { font-weight: 600; }
+  .when { margin-top: 14px; }
+  .why { max-width: 36ch; margin-top: 14px; font-size: 15px; line-height: 1.4; font-weight: 400; font-style: italic; color: var(--muted); }
+  .go { margin: 24px 0; width: 36px; height: 36px; border: 1.5px solid #000; border-radius: 999px; display: grid; place-items: center;
+    font-size: 13px; font-weight: 400; transition: transform .45s var(--spring), background .2s, color .2s; }
+  .go:hover { transform: scale(1.12); background: #000; color: #fff; }
+  .label { margin-top: 18px; margin-bottom: 6px; font-size: 13px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--ash); }
+  .txt { font-size: 15px; line-height: 1.35; font-weight: 400; }
+  .muted { color: var(--muted); }
+
+  .stage { display: flex; flex-direction: column; gap: 12px; }
+  .rest { display: flex; flex-wrap: wrap; gap: 12px; }
+  .note { flex-basis: 100%; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--muted); }
+  figure { margin: 0; width: min(22vh, 200px); }
+  figure.board { width: 100%; }
+  .rest .m { width: 100%; }
+  figcaption { margin-top: 8px; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--muted); }
+  figcaption b { font-weight: 600; color: var(--ink); }
+  .about-text { max-width: 560px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; }
+  .about-text .muted { color: var(--ash); }
+  .about-text a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  @media (max-width: 760px) {
+    .bar { top: 32px; left: 24px; right: 24px; }
+    .name { font-size: 30px; }
+    .intro { margin-top: 12px; font-size: 14px; }
+    .intro br { display: none; }
+    .nav { font-size: 16px; }
+    /* Phones: bigger heroes, centred in the space under the name block (the script sets the top padding). */
+    .track { --gap: 48px; align-items: center; padding-left: 24px; padding-bottom: 6vh; }
+    .detail { grid-template-columns: 1fr; align-items: start; align-content: start; gap: 28px; padding: 88px 24px 48px; }
+    .back { top: 24px; left: 24px; }
+    figure { width: calc(50% - 6px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .date, .m img { transition: none; }
+  }
+</style>
+
+<script>
+  const tl = document.querySelector<HTMLElement>('.tl');
+  if (tl) {
+    const scroller = tl.querySelector<HTMLElement>('.scroller')!;
+    const track = tl.querySelector<HTMLElement>('.track')!;
+    const bar = tl.querySelector<HTMLElement>('.bar')!;
+    const dateEl = tl.querySelector<HTMLElement>('.date')!;
+    const entries = [...tl.querySelectorAll<HTMLElement>('.entry')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Heroes fill the space under the name block, whatever height it wraps to.
+    const phone = matchMedia('(max-width: 760px)');
+    const fit = () => {
+      const top = bar.getBoundingClientRect().bottom;
+      track.style.paddingTop = phone.matches ? `${top + 24}px` : '';
+      const mike = phone.matches ? innerWidth * 0.62 : Math.min(innerWidth * 0.3, innerHeight * 0.46);
+      const baseline = parseFloat(getComputedStyle(track).paddingBottom);
+      const free = innerHeight - top - 54 - 34 - baseline; // 34 = the title row
+      track.style.setProperty('--mh', `${Math.max(160, Math.min(mike, free))}px`);
+    };
+    fit();
+    addEventListener('resize', fit);
+    new ResizeObserver(fit).observe(bar);
+
+    // Vertical wheel → sideways travel.
+    scroller.addEventListener('wheel', (e) => {
+      if (tl.classList.contains('zoomed')) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { scroller.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+
+    // The date under the name follows whichever Entry is nearest the middle of the screen.
+    let shownDate = dateEl.textContent;
+    const updateDate = () => {
+      const mid = innerWidth / 2;
+      let best = entries[0], d = Infinity;
+      for (const g of entries) { const r = g.getBoundingClientRect(); const c = Math.abs(r.left + r.width / 2 - mid); if (c < d) { d = c; best = g; } }
+      const next = scroller.scrollLeft < 40 ? entries[0].dataset.date! : best.dataset.date!;
+      if (next === shownDate) return;
+      shownDate = next;
+      dateEl.classList.add('swap');
+      setTimeout(() => { dateEl.textContent = next; dateEl.classList.remove('swap'); }, 180);
+    };
+    scroller.addEventListener('scroll', () => requestAnimationFrame(updateDate), { passive: true });
+
+    // Cinematic zoom (FLIP): a copy of the image flies between its Timeline box and its Detail box.
+    const DUR = 1250, EASE = 'cubic-bezier(.62, 0, .18, 1)'; // slow, soft start and a long settle
+    let current: { id: string; d: HTMLElement; from: HTMLElement | null } | null = null;
+    let busy = false;
+
+    const fly = (fromEl: HTMLElement, toEl: HTMLElement, done: () => void) => {
+      const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+      const copy = fromEl.cloneNode(true) as HTMLElement;
+      copy.classList.add('fly'); copy.classList.remove('hero', 'waiting');
+      Object.assign(copy.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, aspectRatio: 'auto' });
+      tl.appendChild(copy);
+      const anim = copy.animate([
+        { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` },
+        { transform: 'none' },
+      ], { duration: DUR, easing: EASE });
+      // Finish when the animation ends, or on a timer if the browser throttles it (background tabs).
+      let ended = false;
+      const end = () => { if (ended) return; ended = true; anim.cancel(); copy.remove(); done(); };
+      anim.onfinish = end;
+      setTimeout(end, DUR + 150);
+    };
+
+    const setTimelineInert = (on: boolean) => { bar.inert = on; scroller.inert = on; };
+
+    const open = (id: string, from: HTMLElement | null) => {
+      if (busy || current) return;
+      const d = tl.querySelector<HTMLElement>(`[data-detail="${id}"]`);
+      if (!d) return;
+      const entry = entries.find((g) => g.dataset.open === id);
+      const src = entry?.querySelector<HTMLElement>('.m');
+      const hero = d.querySelector<HTMLElement>('.hero');
+      current = { id, d, from };
+      d.inert = false; d.scrollTop = 0;
+      d.classList.add('open');
+      tl.classList.add('zoomed'); setTimelineInert(true);
+      d.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
+      if (reduce || !src || !hero) { d.classList.add('shown'); return; }
+      busy = true;
+      hero.classList.add('waiting'); entry!.classList.add('lifted');
+      fly(src, hero, () => { hero.classList.remove('waiting'); busy = false; });
+      setTimeout(() => d.classList.add('shown'), DUR * 0.7);
+    };
+
+    const close = () => {
+      if (busy || !current) return;
+      const { id, d, from } = current;
+      const entry = entries.find((g) => g.dataset.open === id);
+      const src = entry?.querySelector<HTMLElement>('.m');
+      const hero = d.querySelector<HTMLElement>('.hero');
+      d.classList.remove('shown');
+      const finish = () => {
+        d.classList.remove('open'); d.inert = true;
+        entry?.classList.remove('lifted'); hero?.classList.remove('waiting');
+        current = null; busy = false;
+        from?.focus({ preventScroll: true });
+      };
+      tl.classList.remove('zoomed'); setTimelineInert(false);
+      // Fly home only if the hero is still on screen; after scrolling a long Detail view, just fade.
+      const onScreen = hero && hero.getBoundingClientRect().bottom > 0;
+      if (reduce || !src || !hero || !onScreen) { finish(); return; }
+      busy = true;
+      hero.classList.add('waiting');
+      fly(hero, src, finish);
+    };
+
+    tl.querySelectorAll<HTMLElement>('[data-open]').forEach((el) => {
+      el.addEventListener('click', () => open(el.dataset.open!, el));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el.dataset.open!, el); }
+      });
+    });
+    tl.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    // The Blog isn't live yet: the link says so for a moment, then goes back.
+    tl.querySelectorAll<HTMLElement>('[data-soon]').forEach((b) => {
+      const label = b.textContent!;
+      let t = 0;
+      const swap = (text: string) => { b.classList.add('out'); setTimeout(() => { b.textContent = text; b.classList.remove('out'); }, 200); };
+      b.addEventListener('click', () => {
+        clearTimeout(t);
+        if (b.textContent === label) swap(b.dataset.soon!);
+        t = window.setTimeout(() => swap(label), 1800);
+      });
+    });
+  }
+</script>

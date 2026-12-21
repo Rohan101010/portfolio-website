@@ -1,8 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TitleBlock from '../../components/TitleBlock.astro';
-import SpecTable from '../../components/SpecTable.astro';
 
 export async function getStaticPaths() {
   const caseStudies = (await getCollection('projects'))
@@ -17,53 +15,47 @@ export async function getStaticPaths() {
 const { entry, next } = Astro.props;
 const p = entry.data;
 const { Content } = await render(entry);
+const facts = [['Context', p.context], ['Team', p.team], ['Year', p.year], ['My role', p.role], ['Tools', p.tools]]
+  .filter((f): f is [string, string | number] => f[1] !== undefined);
 ---
 <Base title={`${p.title}, Rohan Oruganti`} description={p.summary} image={p.image}>
-  <TitleBlock />
-
-  <nav class="mt-6 font-mono text-xs"><a href="/" class="hover:underline">← ALL PROJECTS</a></nav>
-
-  <article class="mt-4">
-    <header class="grid border border-ink lg:grid-cols-[3fr_2fr]">
-      <div class="aspect-[4/3] overflow-hidden border-b border-ink bg-frame lg:border-r lg:border-b-0">
-        <img src={p.hero ?? p.image} alt={p.heroAlt ?? p.imageAlt} class="size-full object-cover" />
+  <article class="mt-16 sm:mt-24">
+    <header class="grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-end">
+      <div>
+        <p class="text-[13px] tracking-[.04em] text-ash uppercase">Case study</p>
+        <h1 class="mt-2 text-[40px] leading-tight">{p.title}</h1>
+        <p class="mt-4 max-w-[38ch] text-lg text-body italic">{p.summary}</p>
+        <dl class="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[15px]">
+          {facts.map(([k, v]) => (<><dt class="text-ash">{k}</dt><dd>{v}</dd></>))}
+        </dl>
+        {p.docs && <a href={p.docs} class="mt-6 inline-block text-[15px] text-ash transition-colors hover:text-ink">Full team documentation ↗</a>}
       </div>
-      <div class="flex flex-col p-5">
-        <span class="font-mono text-[10px] text-muted">CASE STUDY</span>
-        <h1 class="mt-1 text-4xl font-medium tracking-tight">{p.title}</h1>
-        <p class="mt-3 text-lg text-body">{p.summary}</p>
-        <div class="mt-6 lg:mt-auto">
-          <SpecTable size="md" rows={[['Context', p.context], ['Team', p.team], ['Year', p.year], ['My role', p.role], ['Tools', p.tools]]} />
-        </div>
-        {p.docs && <a href={p.docs} class="mt-4 font-mono text-xs underline underline-offset-4">FULL TEAM DOCUMENTATION ↗</a>}
-      </div>
+      <img src={p.hero ?? p.image} alt={p.heroAlt ?? p.imageAlt} class="w-full bg-frame object-cover" />
     </header>
 
     {p.video && (
-      <section class="mt-4 grid border border-ink sm:grid-cols-[1fr_2fr]">
-        <h2 class="border-b border-ink p-4 font-mono text-xs sm:border-r sm:border-b-0">WORKING DEMO</h2>
-        <div class="p-4">
-          <div class="mx-auto aspect-[9/16] max-w-[320px] bg-frame">
-            <iframe
-              class="size-full"
-              src={`https://www.youtube-nocookie.com/embed/${p.video}`}
-              title={`${p.title} working demo`}
-              loading="lazy"
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
+      <section class="mt-20" aria-labelledby="demo">
+        <h2 id="demo" class="text-[13px] tracking-[.04em] text-ash uppercase">Working demo</h2>
+        <div class="mt-4 aspect-[9/16] max-w-[320px] bg-frame">
+          <iframe
+            class="size-full"
+            src={`https://www.youtube-nocookie.com/embed/${p.video}`}
+            title={`${p.title} working demo`}
+            loading="lazy"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
         </div>
       </section>
     )}
 
-    <div class="case-body mx-auto max-w-4xl">
+    <div class="case-body">
       <Content />
     </div>
   </article>
 
-  <nav class="mt-16 flex justify-between border border-ink p-4 font-mono text-xs">
-    <a href="/" class="hover:underline">← ALL PROJECTS</a>
-    {next.id !== entry.id && <a href={`/work/${next.id}/`} class="hover:underline">NEXT: {next.data.title.toUpperCase()} →</a>}
+  <nav class="mt-24 flex justify-between gap-6 text-lg font-thin text-ash">
+    <a href="/" class="transition-colors hover:text-ink">‹ All work</a>
+    {next.id !== entry.id && <a href={`/work/${next.id}/`} class="transition-colors hover:text-ink">Next: {next.data.title} ›</a>}
   </nav>
 </Base>

@@ -1,5 +1,6 @@
 ---
-import '../styles/global.css';
+// Pages other than the home page (Case Studies): the same quiet type as the Timeline, with the name to go home.
+import Head from '../components/Head.astro';
 import { site } from '../site';
 
 interface Props {
@@ -7,36 +8,21 @@ interface Props {
   description?: string;
   image?: string;
 }
-const {
-  title = `${site.name}, ${site.role}`,
-  description = `${site.role} ${site.line.toLowerCase()} Projects, experience and contact.`,
-  image = '/images/bubble-cinematic.webp',
-} = Astro.props;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={Astro.site ? new URL(image, Astro.site).href : image} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
-  </head>
+  <head><Head {...Astro.props} /></head>
   <body class="bg-white font-sans text-ink antialiased">
-    <main class="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+    <header class="mx-auto flex max-w-6xl items-start justify-between gap-6 px-6 pt-10 sm:px-10 sm:pt-16">
+      <a href="/" class="group text-[28px] leading-tight sm:text-[40px]">
+        <span class="mr-2 inline-block font-thin text-ash transition-transform group-hover:-translate-x-1">‹</span>{site.name}
+      </a>
+      <nav class="flex flex-col text-base font-thin text-ash sm:text-xl" aria-label="Site">
+        <a class="transition-colors hover:text-ink" href={site.resume} target="_blank" rel="noopener">CV</a>
+        <a class="transition-colors hover:text-ink" href={`mailto:${site.email}`}>Email</a>
+      </nav>
+    </header>
+    <main class="mx-auto max-w-6xl px-6 pb-24 sm:px-10">
       <slot />
-      <footer class="mt-4 mb-16 flex flex-wrap justify-between gap-3 border border-ink p-4 font-mono text-xs">
-        <a href={`mailto:${site.email}`} class="underline underline-offset-4">{site.email}</a>
-        <span>© {new Date().getFullYear()} {site.name}</span>
-      </footer>
     </main>
   </body>
 </html>
