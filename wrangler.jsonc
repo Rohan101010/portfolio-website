@@ -1,0 +1,13 @@
+// Cloudflare Workers serves rohano.me. The site is fully static (ADR-0001), so the Worker only
+// uploads the Astro build in dist/ as static assets: no server code and no Cloudflare adapter.
+// Without this file, `wrangler deploy` runs its auto-setup, which adds the adapter and breaks the build.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  // Pull-request branches build with `wrangler preview`, which needs this block (it can stay empty).
+  "previews": {}
+}
