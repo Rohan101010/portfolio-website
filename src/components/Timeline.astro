@@ -427,7 +427,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     // Pointer drags on the Timeline (Mike's): a drag decides its axis in its first few pixels.
     //  · Sideways with a mouse: the Timeline follows 1:1, then glides on with the release speed.
     //    (Sideways with a finger is native scrolling, so the browser takes it.)
-    //  · Upward: the work under the pointer zooms with you, tied to how far you've pulled.
+    //  · Up or down: the work under the pointer zooms with you, tied to how far you've pulled.
     //    Let go past halfway, or with an upward flick, and it opens; otherwise it settles home.
     let drag: { x: number; y: number; v0: number; moved: boolean; axis: 'x' | 'zoom' | null; mouse: boolean;
       s: [number, number, number][]; g: HTMLElement } | null = null;
@@ -448,7 +448,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       if (!drag.axis) {
         if (Math.hypot(dx, dy) < 6) return;
         drag.moved = true;
-        drag.axis = -dy > Math.abs(dx) && !reduce ? 'zoom' : 'x';
+        drag.axis = Math.abs(dy) > Math.abs(dx) && !reduce ? 'zoom' : 'x';
         if (drag.axis === 'x' && !drag.mouse) { drag = null; return; }
         tl.classList.add('dragging');
         try { scroller.setPointerCapture(e.pointerId); } catch {}
@@ -505,23 +505,39 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     // A copy of the image flies between its Timeline box and its Detail box. Being a spring, Back or Esc mid-flight
     // turns it around with its momentum instead of waiting for it to land.
     const FLY = { tension: 300, friction: 35 }; // Mike's general spring: quick, no bounce
-    type Flight = { copy: HTMLElement; src: HTMLElement; b: DOMRect; p: number; v: number; to: 0 | 1; done: () => void; held?: boolean; nx?: number };
+    type Flight = { copy: HTMLElement; src: HTMLElement; a: DOMRect; b: DOMRect; p: number; v: number; to: 0 | 1; done: () => void; held?: boolean; nx?: number };
     let flight: Flight | null = null, fraf = 0, flast = 0;
     let current: { id: string; d: HTMLElement; entry?: HTMLElement; src?: HTMLElement | null; hero?: HTMLElement | null; from: HTMLElement | null } | null = null;
+
+    // Mike's variable zoom: the whole Timeline rides on the flying picture. As it grows towards its Detail box the
+    // neighbours grow with it and spread outwards (and fade); pulled down past rest, they all shrink in together.
+    // The header barely shrinks and fades in step.
+    function zoomChrome(f: Flight, left: number, top: number, k: number) {
+      const p = clamp(f.p, 0, 1);
+      Object.assign(scroller.style, { transition: 'none', transformOrigin: '0 0', opacity: `${1 - clamp(p * 1.25, 0, 1)}`,
+        transform: `translate(${left - f.a.left * k}px, ${top - f.a.top * k}px) scale(${k})` });
+      Object.assign(bar.style, { transition: 'none', opacity: `${1 - p}`, transform: `scale(${1 - 0.0075 * p})` });
+    }
+    function releaseChrome() {
+      for (const el of [bar, scroller]) { el.style.opacity = el.style.transform = el.style.transformOrigin = ''; }
+      requestAnimationFrame(() => { bar.style.transition = scroller.style.transition = ''; });
+    }
 
     const flyFrame = (t: number) => {
       const f = flight;
       if (!f) { fraf = 0; flast = 0; return; }
       const dt = Math.min(0.048, (t - (flast || t - 16.667)) / 1000); flast = t;
       if (!f.held) { [f.p, f.v] = springStep(f.p, f.v, f.to, FLY.tension, FLY.friction, dt); f.nx = (f.nx ?? 0) * 0.8; }
-      // p = 1 is the Detail box (the copy's own box); p = 0 is the Timeline box, measured live as the Timeline moves.
-      const a = f.src.getBoundingClientRect(), b = f.b, q = 1 - f.p;
-      f.copy.style.transform = `translate(${(a.left - b.left) * q + (f.nx ?? 0)}px, ${(a.top - b.top) * q}px) `
-        + `scale(${1 + (a.width / b.width - 1) * q}, ${1 + (a.height / b.height - 1) * q})`;
+      // p = 1 is the Detail box (the copy's own box); p = 0 is the Timeline box, measured untransformed at take-off.
+      const a = f.a, b = f.b, q = 1 - f.p;
+      const tx = (a.left - b.left) * q + (f.nx ?? 0), ty = (a.top - b.top) * q;
+      const sx = 1 + (a.width / b.width - 1) * q, sy = 1 + (a.height / b.height - 1) * q;
+      f.copy.style.transform = `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`;
+      zoomChrome(f, b.left + tx, b.top + ty, (b.width * sx) / a.width);
       if (f.to === 1 && f.p > 0.9) current?.d.classList.add('shown');
       if (f.held) { fraf = 0; flast = 0; return; } // a drag is holding it: the next move draws the next frame
       if (Math.abs(f.p - f.to) < 0.002 && Math.abs(f.v) < 0.02) {
-        flight = null; fraf = 0; flast = 0; f.copy.remove(); f.done(); return;
+        flight = null; fraf = 0; flast = 0; f.copy.remove(); releaseChrome(); f.done(); return;
       }
       fraf = requestAnimationFrame(flyFrame);
     };
@@ -531,7 +547,9 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       copy.classList.add('fly'); copy.classList.remove('hero', 'waiting');
       Object.assign(copy.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, aspectRatio: 'auto' });
       tl.appendChild(copy);
-      flight = { copy, src, b, p, v: 0, to, done };
+      scroller.style.transition = 'none'; scroller.style.transform = 'none'; // measure the Timeline box as laid out
+      const a = src.getBoundingClientRect();
+      flight = { copy, src, a, b, p, v: 0, to, done };
       if (!fraf) fraf = requestAnimationFrame(flyFrame);
     };
 
@@ -590,16 +608,9 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     // the pointer, and the name and Timeline fade and sink in step. Letting go hands it back to the spring with the
     // pull's speed, so it carries on (or falls back) without a seam.
     let scrub: { dist: number; dir: 1 | -1 } | null = null;
-    const holdChrome = (p: number) => {
-      for (const el of [bar, scroller]) {
-        el.style.transition = 'none'; el.style.opacity = `${1 - p}`;
-        el.style.transform = `scale(${1 - (el === bar ? 0.0075 : 0.05) * p})`;
-      }
-    };
-    const releaseChrome = () => { for (const el of [bar, scroller]) { el.style.transition = el.style.opacity = el.style.transform = ''; } };
     const grabDist = (y: number) => {
       // How far the grabbed point travels between the Timeline box and the Detail box.
-      const f = flight!; const a = f.src.getBoundingClientRect(), b = f.b;
+      const f = flight!; const a = f.a, b = f.b;
       const py = clamp((y - a.top) / a.height, 0, 1);
       return Math.max(140, Math.abs(a.top + py * a.height - (b.top + py * b.height)));
     };
@@ -609,26 +620,23 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       setTimelineInert(false); // keep the pointer's events flowing to the Timeline while held
       flight.held = true; flight.p = 0; flight.v = 0;
       scrub = { dist: grabDist(y), dir: 1 };
-      holdChrome(0);
     }
     function startDismiss(y: number) {
       close();
       if (!flight) return;
       flight.held = true; flight.p = 1; flight.v = 0;
       scrub = { dist: grabDist(y), dir: -1 };
-      holdChrome(1);
     }
     function moveScrub(dx: number, dy: number) {
       const f = flight; if (!f || !scrub) return;
       // Opening pulls up (dy < 0); dismissing pulls down. Past either end it gives a little, then stops.
       let p = scrub.dir === 1 ? -dy / scrub.dist : 1 - dy / scrub.dist;
-      p = p > 1 ? 1 + (p - 1) / (1 + (p - 1) * 4) * 0.25 : p < 0 ? p / (1 - p * 4) * 0.25 : p;
+      p = p > 1 ? 1 + (p - 1) / (1 + (p - 1) * 4) * 0.25 : p < 0 ? p * 0.6 / (1 - p * 1.5) : p; // pushed down, it all shrinks (to about 3/4 at most)
       f.p = p; f.nx = dx * (scrub.dir === 1 ? 1 - clamp(p, 0, 1) : clamp(p, 0, 1)) * 0.5;
-      holdChrome(clamp(p, 0, 1));
       if (!fraf) fraf = requestAnimationFrame(flyFrame);
     }
     function endScrub(vy: number) {
-      const f = flight, s = scrub; scrub = null; releaseChrome();
+      const f = flight, s = scrub; scrub = null;
       if (!f || !s) return;
       f.held = false;
       f.v = (-vy * 1000) / s.dist; // px/ms → progress per second (both ways, pulling up is towards open)
