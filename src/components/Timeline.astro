@@ -222,7 +222,14 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     .entry { --h: min(calc(var(--mh) * var(--s, 1)), calc(64vw / var(--r))); } /* a wide hero shrinks to 64% of the screen */
     .track .title { display: none; } /* Mike's phone Timeline is pictures only; the date says where you are */
     .entry { margin-top: calc(var(--mh) - var(--h)); } /* smaller heroes share the bottom line */
-    .detail { grid-template-columns: 1fr; align-items: start; align-content: start; gap: 28px; padding: 88px 24px 48px; }
+    /* Phones, after Mike's: the hero first (so the zoom lands on screen), then the text, then the supporting images.
+       A flex column, not a grid: the hero clips (overflow: hidden), which lets a grid row collapse to 0 under it. */
+    .detail { display: flex; flex-direction: column; align-items: stretch; gap: 28px; padding: 88px 24px 48px; }
+    .detail > *, .stage > * { flex-shrink: 0; }
+    .stage { display: contents; }
+    .hero { order: 1; width: 100% !important; }
+    .info { order: 2; }
+    .rest, .about-text { order: 3; }
     .back { top: 24px; left: 24px; }
     figure { width: calc(50% - 6px); }
   }
@@ -430,8 +437,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     let justDragged = false;
     scroller.addEventListener('pointerdown', (e) => {
       justDragged = false;
-      // Mouse only: on a phone the picture opens below the text, so a pull up would send it the wrong way;
-      // there a tap opens and a sideways swipe is native scrolling.
+      // Mouse only: on a phone a tap opens and a sideways swipe is native scrolling.
       if (e.pointerType !== 'mouse' || e.button !== 0 || tl.classList.contains('zoomed') || flight) return;
       const mouse = true;
       if (mouse) { if (mode === 'wheel') pos = target; mode = 'drag'; vel = 0; springing = false; } // grabbing catches a glide
@@ -448,7 +454,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
         if (drag.axis === 'x' && !drag.mouse) { drag = null; return; }
         tl.classList.add('dragging');
         try { scroller.setPointerCapture(e.pointerId); } catch {}
-        if (drag.axis === 'zoom') { mode = 'idle'; startScrub(drag.g, e.clientX, e.clientY); }
+        if (drag.axis === 'zoom') { mode = 'idle'; startScrub(drag.g, drag.x, drag.y); }
       }
       drag.s.push([e.timeStamp, e.clientX, e.clientY]); if (drag.s.length > 8) drag.s.shift();
       if (drag.axis === 'x') { moveTo(drag.v0 - dx); pos = target; apply(); }
@@ -501,7 +507,10 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     // A copy of the image flies between its Timeline box and its Detail box. Being a spring, Back or Esc mid-flight
     // turns it around with its momentum instead of waiting for it to land.
     const FLY = { tension: 300, friction: 35 }; // Mike's general spring: quick, no bounce
-    type Flight = { copy: HTMLElement; src: HTMLElement; a: DOMRect; b: DOMRect; p: number; v: number; to: 0 | 1; done: () => void; held?: boolean; nx?: number };
+    // ox/oy: how far a drag has pulled the copy off its straight path (to keep the grabbed point under the pointer).
+    // Once let go, that offset shrinks in step with the spring's remaining distance (from p0), so it lands without a seam.
+    type Flight = { copy: HTMLElement; src: HTMLElement; a: DOMRect; b: DOMRect; p: number; v: number; to: 0 | 1; done: () => void;
+      held?: boolean; ox?: number; oy?: number; p0?: number };
     let flight: Flight | null = null, fraf = 0, flast = 0;
     let current: { id: string; d: HTMLElement; entry?: HTMLElement; src?: HTMLElement | null; hero?: HTMLElement | null; from: HTMLElement | null } | null = null;
 
@@ -523,10 +532,12 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       const f = flight;
       if (!f) { fraf = 0; flast = 0; return; }
       const dt = Math.min(0.048, (t - (flast || t - 16.667)) / 1000); flast = t;
-      if (!f.held) { [f.p, f.v] = springStep(f.p, f.v, f.to, FLY.tension, FLY.friction, dt); f.nx = (f.nx ?? 0) * 0.8; }
+      if (!f.held) [f.p, f.v] = springStep(f.p, f.v, f.to, FLY.tension, FLY.friction, dt);
       // p = 1 is the Detail box (the copy's own box); p = 0 is the Timeline box, measured untransformed at take-off.
       const a = f.a, b = f.b, q = 1 - f.p;
-      const tx = (a.left - b.left) * q + (f.nx ?? 0), ty = (a.top - b.top) * q;
+      const span = f.to - (f.p0 ?? f.p);
+      const keep = f.held ? 1 : Math.abs(span) < 1e-3 ? 0 : clamp((f.to - f.p) / span, 0, 1);
+      const tx = (a.left - b.left) * q + (f.ox ?? 0) * keep, ty = (a.top - b.top) * q + (f.oy ?? 0) * keep;
       const sx = 1 + (a.width / b.width - 1) * q, sy = 1 + (a.height / b.height - 1) * q;
       f.copy.style.transform = `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`;
       zoomChrome(f, b.left + tx, b.top + ty, (b.width * sx) / a.width);
@@ -546,9 +557,16 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       scroller.style.transition = 'none'; scroller.style.transform = 'none'; // measure the Timeline box as laid out
       const a = src.getBoundingClientRect();
       flight = { copy, src, a, b, p, v: 0, to, done };
+      // Draw where it starts right away, so it never shows a frame at its Detail size before it takes off.
+      const q = 1 - p;
+      copy.style.transform = `translate(${(a.left - b.left) * q}px, ${(a.top - b.top) * q}px) scale(${1 + (a.width / b.width - 1) * q}, ${1 + (a.height / b.height - 1) * q})`;
       if (!fraf) fraf = requestAnimationFrame(flyFrame);
     };
 
+    // Whether the last thing the visitor did was a key press (rather than a click, tap or drag).
+    let byKey = false;
+    addEventListener('keydown', () => { byKey = true; }, true);
+    addEventListener('pointerdown', () => { byKey = false; }, true);
     const setTimelineInert = (on: boolean) => { bar.inert = on; scroller.inert = on; };
     const landOpen = () => { current?.hero?.classList.remove('waiting'); current?.d.classList.add('shown'); };
     const landClosed = () => {
@@ -557,7 +575,8 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       d.classList.remove('open'); d.inert = true;
       entry?.classList.remove('lifted'); hero?.classList.remove('waiting');
       current = null;
-      from?.focus({ preventScroll: true });
+      // Focus goes home for keyboard users; after a click or tap it goes home without drawing the ring.
+      from?.focus({ preventScroll: true, focusVisible: byKey } as FocusOptions);
     };
     const enterZoom = (d: HTMLElement) => {
       tl.classList.add('zoomed'); setTimelineInert(true); lockWheel();
@@ -603,38 +622,45 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     // The flight is held at the pull's progress instead of springing; the grabbed point of the picture stays under
     // the pointer, and the name and Timeline fade and sink in step. Letting go hands it back to the spring with the
     // pull's speed, so it carries on (or falls back) without a seam.
-    let scrub: { dist: number; dir: 1 | -1 } | null = null;
-    const grabDist = (y: number) => {
-      // How far the grabbed point travels between the Timeline box and the Detail box.
-      const f = flight!; const a = f.a, b = f.b;
-      const py = clamp((y - a.top) / a.height, 0, 1);
-      return Math.max(140, Math.abs(a.top + py * a.height - (b.top + py * b.height)));
+    // Measured on mikematas.com: the point you grab stays under the pointer (to the pixel) and the picture grows
+    // around it, about 3/4 of the way to its Detail size after a pull of under half the window. Only when let go does
+    // the spring carry it to its Detail box. (Sliding it along the straight path instead made it drift off sideways.)
+    let scrub: { dist: number; dir: 1 | -1; x0: number; y0: number; fx: number; fy: number } | null = null;
+    const pullDist = () => Math.max(200, innerHeight * 0.6); // the pull that zooms all the way
+    const grab = (dir: 1 | -1, x: number, y: number) => {
+      const box = dir === 1 ? flight!.a : flight!.b; // where the picture is when grabbed
+      return { dist: pullDist(), dir, x0: x, y0: y, fx: (x - box.left) / box.width, fy: (y - box.top) / box.height };
     };
     function startScrub(g: HTMLElement, x: number, y: number) {
       open(g.dataset.open!, g);
       if (!flight) return; // reduced motion, or nothing to fly
       setTimelineInert(false); // keep the pointer's events flowing to the Timeline while held
       flight.held = true; flight.p = 0; flight.v = 0;
-      scrub = { dist: grabDist(y), dir: 1 };
+      scrub = grab(1, x, y);
     }
-    function startDismiss(y: number) {
+    function startDismiss(x: number, y: number) {
       close();
       if (!flight) return;
       flight.held = true; flight.p = 1; flight.v = 0;
-      scrub = { dist: grabDist(y), dir: -1 };
+      scrub = grab(-1, x, y);
     }
     function moveScrub(dx: number, dy: number) {
-      const f = flight; if (!f || !scrub) return;
+      const f = flight, s = scrub; if (!f || !s) return;
       // Opening pulls up (dy < 0); dismissing pulls down. Past either end it gives a little, then stops.
-      let p = scrub.dir === 1 ? -dy / scrub.dist : 1 - dy / scrub.dist;
+      let p = s.dir === 1 ? -dy / s.dist : 1 - dy / s.dist;
       p = p > 1 ? 1 + (p - 1) / (1 + (p - 1) * 4) * 0.25 : p < 0 ? p * 0.6 / (1 - p * 1.5) : p; // pushed down, it all shrinks (to about 3/4 at most)
-      f.p = p; f.nx = dx * (scrub.dir === 1 ? 1 - clamp(p, 0, 1) : clamp(p, 0, 1)) * 0.5;
+      f.p = p;
+      // Pin the grabbed point under the pointer: the offset from the straight path at this size.
+      const a = f.a, b = f.b, q = 1 - p;
+      const w = b.width + (a.width - b.width) * q, h = b.height + (a.height - b.height) * q;
+      f.ox = (s.x0 + dx - s.fx * w) - (b.left + (a.left - b.left) * q);
+      f.oy = (s.y0 + dy - s.fy * h) - (b.top + (a.top - b.top) * q);
       if (!fraf) fraf = requestAnimationFrame(flyFrame);
     }
     function endScrub(vy: number) {
       const f = flight, s = scrub; scrub = null;
       if (!f || !s) return;
-      f.held = false;
+      f.held = false; f.p0 = f.p; // the pinned offset now fades out as the spring travels
       f.v = (-vy * 1000) / s.dist; // px/ms → progress per second (both ways, pulling up is towards open)
       const go = vy < -0.3 || (vy < 0.3 && f.p > 0.5);
       if (go) {
@@ -654,7 +680,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       const s: [number, number, number][] = [[e.timeStamp, e.clientX, e.clientY]];
       const move = (m: PointerEvent) => {
         const dx = m.clientX - x0, dy = m.clientY - y0;
-        if (!started) { if (dy < 8 || Math.abs(dx) > dy) return; started = true; tl.classList.add('dragging'); startDismiss(m.clientY); }
+        if (!started) { if (dy < 8 || Math.abs(dx) > dy) return; started = true; tl.classList.add('dragging'); startDismiss(x0, y0); }
         s.push([m.timeStamp, m.clientX, m.clientY]); if (s.length > 8) s.shift();
         moveScrub(dx, dy);
       };
@@ -715,6 +741,15 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       const g = nearestEntry(e.clientX);
       open(g.dataset.open!, g);
     });
+    // Mike: inside a project (or About), clicking or tapping anywhere goes back: empty space, the text, the pictures.
+    // Links, buttons and a text selection in progress are left alone. Mid-flight, it turns the zoom around.
+    // (A drag that ends here is swallowed by the capture handler above, so pulling a picture home doesn't close twice.)
+    tl.querySelectorAll<HTMLElement>('.detail').forEach((d) => d.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a, button, input, textarea, select, label, video, iframe')) return;
+      if (getSelection()?.toString()) return;
+      if (paging || flight?.held) return;
+      close();
+    }));
 
     // ── Mike's cursor: a grey dot that swells over anything clickable and dips when pressed ──
     const cursor = tl.querySelector<HTMLElement>('.cursor')!;
@@ -736,8 +771,10 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
         cursor.classList.toggle('on', !edge);
         const el = e.target as Element | null;
         const hot = el?.closest?.('a, button, [role="button"], .go');
-        // Anywhere on the Timeline opens the nearest work, so the whole field reads as clickable.
-        const to = hot ? 1 : !tl.classList.contains('zoomed') && el?.closest?.('.scroller') ? 0.8 : 0.5;
+        // Anywhere on the Timeline opens the nearest work, and anywhere in a project goes back,
+        // so both whole fields read as clickable.
+        const zoomed = tl.classList.contains('zoomed');
+        const to = hot ? 1 : el?.closest?.(zoomed ? '.detail' : '.scroller') ? 0.8 : 0.5;
         if (to !== sTo) { sTo = to; ckick(); }
       });
       addEventListener('mousedown', () => { down = true; ckick(); });
