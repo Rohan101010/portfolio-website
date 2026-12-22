@@ -53,7 +53,7 @@ export const timeline: Entry[] = [
     stack: 'C++ · Python · Arduino · MediaPipe · Processing',
     note: 'How it decides: camera → computer vision → ML models → servos. The same wave gets two different replies.',
     media: [
-      { src: '/images/home/bubble.webp', w: 2400, h: 1028, alt: 'Bubbles, the faceless four-legged companion robot' },
+      { src: '/images/home/bubble-crop.webp', w: 1439, h: 1028, alt: 'Bubbles, the faceless four-legged companion robot' },
       {
         src: '/images/bubble/wave-happy.webp', still: '/images/bubble/render.webp', clip: true, w: 1, h: 1,
         alt: 'Bubbles doing a happy kick and a quick wave',
