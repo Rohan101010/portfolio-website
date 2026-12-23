@@ -34,6 +34,8 @@ export type Entry = {
   // multiple of the base gap (tight within a group, wide between groups). Both default to 1.
   scale?: number;
   gap?: number;
+  // A clip that fades in over the hero on the Timeline while the mouse is over it, from its first frame.
+  hover?: string;
 };
 
 export const timeline: Entry[] = [
@@ -41,6 +43,7 @@ export const timeline: Entry[] = [
     id: 'bubbles',
     scale: 1,
     gap: 0.6,
+    hover: '/images/bubble/wave-happy.webp',
     date: 'Nov 2026',
     title: 'Bubbles',
     lines: ['Expressive companion robot', 'Imperial IDE, team of 3'],

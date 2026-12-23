@@ -40,7 +40,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       {timeline.map((e) => (
         <li class="entry" data-date={e.date} data-open={e.id} role="button" tabindex="0" aria-label={`Open ${e.title}`}
           style={`--s:${e.scale ?? 1};--g:${e.gap ?? 1};--r:${e.media[0].w / e.media[0].h}`}>
-          <div class="m" style={ratio(e.media[0])}><img src={e.media[0].src} alt={e.media[0].alt} loading="lazy" draggable="false" /></div>
+          <div class="m" style={ratio(e.media[0])}><img src={e.media[0].src} alt={e.media[0].alt} loading="lazy" draggable="false" />{e.hover && <img class="peek" data-src={e.hover} alt="" aria-hidden="true" draggable="false" />}</div>
           <p class="title">{e.title}{e.sub && <span>&ensp;{e.sub}</span>}</p>
         </li>
       ))}
@@ -160,6 +160,10 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .entry { --h: min(calc(var(--mh) * var(--s, 1)), calc(40vw / var(--r))); }
   .track .m { height: var(--h); }
   .entry:hover .m img { transform: scale(1.025); }
+  /* A hero's hover clip: hidden until the mouse is over it, then it fades in over the still. */
+  .m .peek { position: absolute; inset: 0; object-position: 50% 62%; opacity: 0;
+    transition: opacity .35s var(--ease-out), transform 1.4s var(--ease-out); pointer-events: none; }
+  .m .peek.on { opacity: 1; }
   .entry.lifted .m { visibility: hidden; }
 
   /* The flying copy for the zoom (appended by the script, so it carries this component's scope). */
@@ -781,6 +785,33 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       addEventListener('mouseup', () => { down = false; ckick(); });
       document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('on'));
       addEventListener('blur', () => cursor.classList.remove('on'));
+    }
+
+    // A hero with a hover clip plays it while the mouse is over it: the still is the first impression, the real robot
+    // moving is the reward for paying attention. Mouse only, and never under reduced motion.
+    if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      entries.forEach((g) => {
+        let peek = g.querySelector<HTMLImageElement>('.peek');
+        if (!peek) return;
+        // Fetched once when the page is idle, so the first hover doesn't wait. Each hover gets its own blob URL:
+        // a new image resource starts the clip from its first frame (the same URL would carry on mid-clip).
+        let blob: Blob | null = null, url = '', over = false;
+        const load = () => fetch(peek!.dataset.src!).then((r) => r.blob()).then((b) => { blob = b; }).catch(() => {});
+        ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(load);
+        g.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse' || !blob || tl.classList.contains('zoomed') || over) return;
+          over = true;
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(blob);
+          const fresh = peek!.cloneNode() as HTMLImageElement;
+          fresh.src = url;
+          fresh.decode().catch(() => {}).finally(() => {
+            if (!over) return; // left before it was ready
+            peek!.replaceWith(fresh); peek = fresh; requestAnimationFrame(() => over && fresh.classList.add('on'));
+          });
+        });
+        g.addEventListener('pointerleave', () => { over = false; peek!.classList.remove('on'); });
+      });
     }
 
     tl.querySelectorAll<HTMLElement>('[data-open]').forEach((el) => {

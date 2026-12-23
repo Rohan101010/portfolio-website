@@ -137,7 +137,11 @@ the Timeline home page is in `docs/adr/0002-timeline-home.md`; measurements of M
 2. Ask Rohan how prominent it should be (`scale`) and whether it groups with its neighbours (`gap`).
 3. Check the hero: if it's very wide, it will be width-capped and show small. Propose a crop and show it before
    using it.
-4. Verify it (section 9): its Timeline size, that it zooms in by about 1.4× or more, paging to and from it, and the
+4. Optional: `hover` names a real clip that crossfades over the hero on the Timeline while a mouse is over it,
+   always from its first frame (Bubbles uses `wave-happy.webp`). It's mouse only and off under reduced motion; the
+   still stays the first impression. Use real footage, never generated video: a Veo try gave Bubbles a face. Tune
+   the clip's framing with `object-position` on `.m .peek`.
+5. Verify it (section 9): its Timeline size, that it zooms in by about 1.4× or more, paging to and from it, and the
    phone layout.
 
 ## 8. Building anything new
