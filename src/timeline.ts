@@ -29,6 +29,7 @@ export type Entry = {
   skills?: string[];
   stack?: string;
   note?: string; // a line above the extra media
+  credit?: { text: string; href: string }; // inspiration credit, the last line of the Detail view
   media: [Media, ...Media[]]; // the first is the hero
   // After Mike: heroes share one scale, so smaller things are drawn smaller, and the gap after an Entry is a
   // multiple of the base gap (tight within a group, wide between groups). Both default to 1.
@@ -54,6 +55,7 @@ export const timeline: Entry[] = [
     role: 'Mechanical design and iteration · Embedded control · Motion choreography · System integration',
     skills: ['Industrial design', 'Character and motion design', 'ML integration with computer vision', 'Mechanism design'],
     stack: 'C++ · Python · Arduino · MediaPipe · Processing',
+    credit: { text: 'Inspired by Sesame, the open-source robot by Dorian Todd', href: 'https://github.com/dorianborian/sesame-robot' },
     note: 'How it decides: camera → computer vision → ML models → servos. The same wave gets two different replies.',
     media: [
       { src: '/images/home/bubble-crop.webp', w: 1439, h: 1028, alt: 'Bubbles, the faceless four-legged companion robot' },
