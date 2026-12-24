@@ -79,12 +79,13 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
               <figure class:list={[m.board && 'board']}>
                 <div class="m" style={ratio(m)}>
                   {m.clip && m.still
-                    ? <Clip src={m.src} still={m.still} alt={m.alt} class="block h-full w-full object-cover" />
-                    : <img src={m.src} alt={m.alt} loading="lazy" />}
+                    ? <Clip src={m.src} still={m.still} alt={m.alt} class="block h-full w-full object-cover" defer />
+                    : <img data-src={m.src} alt={m.alt} />}
                 </div>
                 {m.cap && <figcaption><b>{bold(m.cap).first}</b> {bold(m.cap).rest}</figcaption>}
               </figure>
             ))}
+            {e.credit && <p class="credit"><a href={e.credit.href} target="_blank" rel="noopener">{e.credit.text} ↗</a></p>}
           </div>
         )}
       </div>
@@ -112,7 +113,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
 
 <style>
   .tl {
-    --ink: #000; --ash: rgba(0, 0, 0, .4); --muted: #444; --gap: 135px;
+    --ink: #000; --ash: rgba(0, 0, 0, .4); --link: rgba(0, 0, 0, .6); --muted: #444; --gap: 135px;
     --ease-out: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
     position: fixed; inset: 0; background: #fff; color: var(--ink);
     font-family: Inter, -apple-system, sans-serif; font-size: 18px; line-height: 1.2; font-weight: 100;
@@ -124,7 +125,8 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .date { display: inline-block; transition: opacity .2s, transform .35s var(--ease-out); }
   .date.swap { opacity: 0; transform: translateY(8px); }
   .intro { margin-top: 18px; max-width: 520px; font-size: 18px; line-height: 1.3; font-weight: 400; }
-  .nav { display: flex; flex-direction: column; font-size: 20px; line-height: 1.15; color: var(--ash); }
+  /* #666 (5.7:1 on white) at weight 300, not the 100 hairline: readable for low vision, still light. */
+  .nav { display: flex; flex-direction: column; font-size: 20px; line-height: 1.15; font-weight: 300; color: var(--link); }
   .nav a, .nav button { text-align: left; transition: color .2s, opacity .25s; }
   .nav a:hover, .nav button:hover { color: var(--ink); }
   .nav .out { opacity: 0; }
@@ -180,7 +182,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .detail:not(.shown) :is(.back, .info, .rest) { transition-duration: .2s; }
   .hero.waiting { visibility: hidden; }
 
-  .back { position: absolute; top: 40px; left: 40px; font-size: 40px; font-weight: 100; color: var(--ash);
+  .back { position: absolute; top: 40px; left: 40px; font-size: 40px; font-weight: 100; color: var(--link);
     transition: color .2s, opacity .4s, transform .4s var(--spring); }
   .back:hover { color: var(--ink); transform: translateX(-4px); }
   .info { font-size: 18px; line-height: 1.25; }
@@ -191,8 +193,9 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .go { margin: 24px 0; width: 36px; height: 36px; border: 1.5px solid #000; border-radius: 999px; display: grid; place-items: center;
     font-size: 13px; font-weight: 400; transition: transform .45s var(--spring), background .2s, color .2s; }
   .go:hover { transform: scale(1.12); background: #000; color: #fff; }
-  .docs { display: block; margin: -8px 0 6px; font-size: 15px; font-weight: 400; color: var(--ash); transition: color .2s; }
+  .docs { display: block; margin: -8px 0 6px; font-size: 15px; font-weight: 400; color: var(--link); transition: color .2s; }
   .docs:hover { color: var(--ink); }
+  @media (max-width: 760px) { .docs { padding: 12px 0; margin: -20px 0 -6px; } } /* a 44px tap area, same layout */
   .label { margin-top: 18px; margin-bottom: 6px; font-size: 13px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--ash); }
   .txt { font-size: 15px; line-height: 1.35; font-weight: 400; }
   .muted { color: var(--muted); }
@@ -201,12 +204,15 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   .rest { display: flex; flex-wrap: wrap; gap: 12px; }
   .pull { flex-basis: 100%; margin: 8px 0 28px; }
   .pull blockquote { max-width: 24ch; font-size: 30px; line-height: 1.2; font-weight: 300; letter-spacing: -.01em; }
-  .pull a { display: inline-block; margin-top: 12px; font-size: 15px; font-weight: 400; color: var(--ash); transition: color .2s; }
+  .pull a { display: inline-block; margin-top: 12px; font-size: 15px; font-weight: 400; color: var(--link); transition: color .2s; }
   .pull a:hover { color: var(--ink); }
   .note { flex-basis: 100%; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--muted); }
   figure { margin: 0; width: min(22vh, 200px); }
   figure.board { width: 100%; }
   .rest .m { width: 100%; }
+  .credit { flex-basis: 100%; margin-top: 8px; font-size: 13px; line-height: 1.3; font-weight: 400; }
+  .credit a { color: var(--muted); transition: color .2s; padding: 10px 0; } /* a taller tap area, same layout */
+  .credit a:hover { color: var(--ink); }
   figcaption { margin-top: 8px; font-size: 13px; line-height: 1.3; font-weight: 400; color: var(--muted); }
   figcaption b { font-weight: 600; color: var(--ink); }
   .about-text { max-width: 560px; display: flex; flex-direction: column; gap: 18px; font-size: 18px; }
@@ -587,6 +593,13 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       d.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
     };
 
+    // A Detail view's own pictures and clips load only when it opens, so the first load is just the Timeline
+    // (about 0.3MB instead of 2.3MB: the Bubbles clips alone are 1.5MB).
+    const wake = (d: HTMLElement) => {
+      d.querySelectorAll<HTMLElement>('[data-srcset]').forEach((el) => { el.setAttribute('srcset', el.dataset.srcset!); delete el.dataset.srcset; });
+      d.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((el) => { el.src = el.dataset.src!; delete el.dataset.src; });
+    };
+
     const open = (id: string, from: HTMLElement | null) => {
       if (current) {
         // Clicked again while it was flying home: turn around.
@@ -600,7 +613,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       const src = entry?.querySelector<HTMLElement>('.m');
       const hero = d.querySelector<HTMLElement>('.hero');
       current = { id, d, entry, src, hero, from };
-      d.inert = false; d.scrollTop = 0;
+      d.inert = false; d.scrollTop = 0; wake(d);
       d.classList.add('open');
       enterZoom(d);
       if (reduce || !src || !hero) { d.classList.add('shown'); return; }
@@ -718,7 +731,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
       const r = ne.getBoundingClientRect();
       target = pos = clamp(scroller.scrollLeft + r.left + r.width / 2 - innerWidth / 2, 0, maxX()); apply();
       c.entry?.classList.remove('lifted'); ne.classList.add('lifted');
-      nd.inert = false; nd.scrollTop = 0; nd.classList.add('open', 'shown');
+      nd.inert = false; nd.scrollTop = 0; wake(nd); nd.classList.add('open', 'shown');
       const shift = Math.round(innerWidth * 0.35);
       const opts = { duration: reduce ? 1 : PAGE_MS, easing: PAGE_EASE };
       c.d.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * shift}px)`, opacity: 0 }], opts);

@@ -1,9 +1,15 @@
 ---
-// An animated WebP clip, swapped for a still image when the visitor prefers reduced motion.
-interface Props { src: string; still: string; alt: string; class?: string }
-const { src, still, alt, class: cls = '' } = Astro.props;
+// An animated WebP clip, swapped for a still image when the visitor prefers reduced motion. With `defer`, the files
+// are named in data-src / data-srcset and load only when a script copies them over (the home page does it when a
+// Detail view opens).
+interface Props { src: string; still: string; alt: string; class?: string; defer?: boolean }
+const { src, still, alt, class: cls = '', defer = false } = Astro.props;
 ---
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset={still} />
-  <img src={src} alt={alt} class={cls} loading="lazy" />
+  {defer
+    ? <source media="(prefers-reduced-motion: reduce)" data-srcset={still} />
+    : <source media="(prefers-reduced-motion: reduce)" srcset={still} />}
+  {defer
+    ? <img data-src={src} alt={alt} class={cls} />
+    : <img src={src} alt={alt} class={cls} loading="lazy" />}
 </picture>
