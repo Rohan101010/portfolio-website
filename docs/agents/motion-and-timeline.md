@@ -45,6 +45,7 @@ the Timeline home page is in `docs/adr/0002-timeline-home.md`; measurements of M
 
    Paging currently uses Web Animations at 480 ms with `cubic-bezier(.2, .9, .25, 1)` as a stand-in for 450/50.
    Small UI fades (the date swap, nav colour, the Detail text fading in) may use short CSS transitions.
+   So does the page's arrival: everything fades in together over 0.6 s, after 250 ms (off under reduced motion).
 2. **Everything can be interrupted.** A click, Esc or a drag mid-flight turns the motion around with its momentum;
    nothing ever waits for an animation to finish, and no input is dropped during one.
 3. **Gestures follow the finger.** While dragging, the thing under the pointer stays under the pointer. On release,
@@ -118,6 +119,8 @@ the Timeline home page is in `docs/adr/0002-timeline-home.md`; measurements of M
   `Head.astro`; `nudge.webp` is the Nudge Case Study's image).
 - The gap after an Entry is a multiple of the base gap (`gap`): tight within a group of related work, wide between.
 - Images are WebP, hosted in `public/images/`. Give `w` and `h` (pixel size) so the aspect ratio is right before load.
+- **Set a Timeline hero's width as well as its height** (`--h` × `--r`). With height and `aspect-ratio` alone, iPhone
+  Safari showed Bubbles as a wide, blank strip while Chromium looked right. Check layout changes in Safari too.
 
 ## 6. Phones
 
@@ -153,7 +156,7 @@ the Timeline home page is in `docs/adr/0002-timeline-home.md`; measurements of M
 - Anything that responds to a drag follows the motion rules in section 3.
 - Not yet built (from the Mike audit; ask before building): his lens cursor (`backdrop-filter: invert(.3)
   blur(10px)`), a frosted About overlay (the Timeline blurs 15 px behind it), inline video with only pause and
-  fullscreen, a fade-in on load, and his wheel smoothing (Kalman filter, 250 ms re-arm).
+  fullscreen, and his wheel smoothing (Kalman filter, 250 ms re-arm).
 
 ## 9. Workflow and guardrails
 

@@ -109,6 +109,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
 <style is:global>
   /* The home page owns every scroll gesture: no page bounce, and no Safari Back/Forward from a sideways swipe. */
   html, body { overscroll-behavior: none; }
+  html { background: #fff; } /* what shows while the Timeline fades in */
 </style>
 
 <style>
@@ -117,7 +118,10 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
     --ease-out: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
     position: fixed; inset: 0; background: #fff; color: var(--ink);
     font-family: Inter, -apple-system, sans-serif; font-size: 18px; line-height: 1.2; font-weight: 100;
+    animation: arrive .6s var(--ease-out) .25s backwards;
   }
+  /* After Mike: the whole page fades in together, 250ms after load. CSS only, so it never depends on the script. */
+  @keyframes arrive { from { opacity: 0; } }
   .bar { position: absolute; z-index: 5; top: 116px; left: clamp(24px, 18vw, 263px); right: clamp(24px, 18vw, 263px);
     display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; pointer-events: none; }
   .bar > * { pointer-events: auto; }
@@ -160,7 +164,8 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
   /* A wide hero is capped at 40% of the screen wide, so every one zooms by at least ~1.4x into its Detail box
      (Mike's timeline pictures are under half their gallery size). */
   .entry { --h: min(calc(var(--mh) * var(--s, 1)), calc(40vw / var(--r))); }
-  .track .m { height: var(--h); }
+  /* Width is set, not left to aspect-ratio: Safari sized the Entry from the image file's own width (1439px for Bubbles). */
+  .track .m { height: var(--h); width: calc(var(--h) * var(--r)); }
   .entry:hover .m img { transform: scale(1.025); }
   /* A hero's hover clip: hidden until the mouse is over it, then it fades in over the still. */
   .m .peek { position: absolute; inset: 0; object-position: 50% 62%; opacity: 0;
@@ -253,6 +258,7 @@ const bold = (cap: string) => { const [first, ...rest] = cap.split('. '); return
 
   @media (prefers-reduced-motion: reduce) {
     .date, .m img { transition: none; }
+    .tl { animation: none; }
   }
 </style>
 
