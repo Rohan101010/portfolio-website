@@ -119,6 +119,8 @@ the Timeline home page is in `docs/adr/0002-timeline-home.md`; measurements of M
 - The gap after an Entry is a multiple of the base gap (`gap`): tight within a group of related work, wide between.
 - Images are WebP, hosted in `public/images/`. Give `w` and `h` (pixel size) so the aspect ratio is right before load.
 
+- **Set a Timeline hero's width as well as its height** (`--h` × `--r`). With height and `aspect-ratio` alone, iPhone
+  Safari showed Bubbles as a wide, blank strip while Chromium looked right. Check layout changes in Safari too.
 ## 6. Phones
 
 - The Timeline stays horizontal; the nav stacks under the name, and the block is centred on the screen.
